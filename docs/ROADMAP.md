@@ -28,6 +28,7 @@
 - Notificações transacionais por e-mail e canais alternativos.
 
 ## Fase 3 — Processo sucessório
+- Contestação formal do beneficiário durante a janela vigente, com suspensão da reivindicação contestada e evento de auditoria; sem decisão automática sobre mérito.
 - Atestado de óbito e validação documental.
 - Confirmações independentes de testemunhas distintas.
 - Janela de contestação e suspensão automática em caso de conflito.
