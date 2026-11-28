@@ -128,3 +128,7 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Confirmar que a detecção de storage aceita OIDC em runtime Vercel somente com store conectado e modo privado explícito; em ambiente local, aceitar token estático apenas com store ID e chave pública de callback.
 - Rejeitar configuração sem BLOB_STORE_ID, BLOB_WEBHOOK_PUBLIC_KEY ou EVIDENCE_BLOB_ACCESS_MODE=private.
 - Não exibir reivindicações com contestação aberta na fila de pré-análise; a ação do servidor também deve rejeitar a atualização.
+
+- Se houver ao menos um documento da categoria ainda em QUARANTINED ou PENDING_REVIEW, bloquear READY_FOR_SPECIALIST mesmo quando exista outro documento aceito anteriormente.
+- O upload de um novo documento IDENTITY_DOCUMENT, RELATIONSHIP_PROOF ou GUARDIAN_PROOF deve invalidar a pré-análise anterior da categoria correspondente e limpar o snapshot de documentos revisados.
+- A pré-análise deve iniciar com NEEDS_DOCUMENTS selecionado por padrão; READY_FOR_SPECIALIST exige escolha explícita do analista.

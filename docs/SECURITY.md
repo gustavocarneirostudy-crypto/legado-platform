@@ -130,3 +130,5 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - A visualização protegida de documentos também permite arquivos já aceitos para a próxima etapa, sempre com autenticação de analista, scan limpo, Blob privado e evento de auditoria.
 
 - A detecção de configuração privada reconhece OIDC no runtime Vercel (store conectado por `BLOB_STORE_ID` e contexto OIDC da plataforma) e token estático apenas para desenvolvimento local. Não exige que `VERCEL_OIDC_TOKEN` exista como variável de ambiente em runtime, pois as Functions recebem o token OIDC no cabeçalho de contexto da requisição.
+
+- Uma categoria não pode ser marcada pronta enquanto houver outro arquivo dessa mesma categoria em quarentena ou revisão documental pendente, mesmo que exista um documento anterior aceito. O envio de um novo arquivo invalida a pré-análise anterior dessa categoria.

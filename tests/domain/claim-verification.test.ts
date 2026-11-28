@@ -12,12 +12,14 @@ describe("claim document precheck", () => {
     expect(canMarkReadyForSpecialist("CIVIL_IDENTITY", ["IDENTITY_DOCUMENT"])).toBe(true);
     expect(canMarkReadyForSpecialist("CIVIL_IDENTITY", ["RELATIONSHIP_PROOF"])).toBe(false);
     expect(canMarkReadyForSpecialist("CIVIL_IDENTITY", [])).toBe(false);
+    expect(canMarkReadyForSpecialist("CIVIL_IDENTITY", ["IDENTITY_DOCUMENT"], true)).toBe(false);
   });
 
   it("keeps relationship evidence separate from identity and representation evidence", () => {
     expect(getRequiredEvidenceType("FAMILY_RELATIONSHIP")).toBe("RELATIONSHIP_PROOF");
     expect(canMarkReadyForSpecialist("FAMILY_RELATIONSHIP", ["IDENTITY_DOCUMENT"])).toBe(false);
     expect(canMarkReadyForSpecialist("FAMILY_RELATIONSHIP", ["RELATIONSHIP_PROOF"])).toBe(true);
+    expect(canMarkReadyForSpecialist("FAMILY_RELATIONSHIP", ["RELATIONSHIP_PROOF"], true)).toBe(false);
   });
 
   it("requires a guardian or representation document for the representation package", () => {

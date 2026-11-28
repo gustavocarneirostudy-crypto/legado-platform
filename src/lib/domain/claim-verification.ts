@@ -72,8 +72,9 @@ export function getClaimVerificationReviewCode(
 export function canMarkReadyForSpecialist(
   type: ClaimVerificationType,
   acceptedEvidenceTypes: readonly string[],
+  hasPendingEvidence = false,
 ): boolean {
-  return acceptedEvidenceTypes.includes(getRequiredEvidenceType(type));
+  return !hasPendingEvidence && acceptedEvidenceTypes.includes(getRequiredEvidenceType(type));
 }
 
 export function isClaimVerificationClaimStatusAllowed(status: string): boolean {

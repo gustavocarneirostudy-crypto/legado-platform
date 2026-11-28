@@ -95,10 +95,21 @@ export async function recordClaimVerificationPrecheckAction(input: {
         select: { id: true, type: true },
       });
       const evidenceIds = acceptedEvidence.map((item) => item.id);
+      const pendingEvidenceCount = await tx.evidence.count({
+        where: {
+          claimId: claim.id,
+          type: requiredEvidenceType as EvidenceType,
+          status: { in: ["QUARANTINED", "PENDING_REVIEW"] },
+        },
+      });
 
       if (
         parsed.data.outcome === "READY_FOR_SPECIALIST" &&
-        !canMarkReadyForSpecialist(parsed.data.type, acceptedEvidence.map((item) => item.type))
+        !canMarkReadyForSpecialist(
+          parsed.data.type,
+          acceptedEvidence.map((item) => item.type),
+          pendingEvidenceCount > 0,
+        )
       ) {
         return { kind: "MISSING_EVIDENCE" as const };
       }
