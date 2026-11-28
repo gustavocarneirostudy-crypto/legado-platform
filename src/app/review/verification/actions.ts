@@ -103,13 +103,12 @@ export async function recordClaimVerificationPrecheckAction(input: {
         },
       });
 
+      if (parsed.data.outcome === "READY_FOR_SPECIALIST" && pendingEvidenceCount > 0) {
+        return { kind: "PENDING_EVIDENCE" as const };
+      }
       if (
         parsed.data.outcome === "READY_FOR_SPECIALIST" &&
-        !canMarkReadyForSpecialist(
-          parsed.data.type,
-          acceptedEvidence.map((item) => item.type),
-          pendingEvidenceCount > 0,
-        )
+        !canMarkReadyForSpecialist(parsed.data.type, acceptedEvidence.map((item) => item.type))
       ) {
         return { kind: "MISSING_EVIDENCE" as const };
       }
@@ -187,6 +186,9 @@ export async function recordClaimVerificationPrecheckAction(input: {
     }
     if (result.kind === "CONFLICT") {
       return { ok: false, message: "Esta reivindicação não está disponível para pré-análise ou possui contestação aberta." };
+    }
+    if (result.kind === "PENDING_EVIDENCE") {
+      return { ok: false, message: "Há documentos desta categoria ainda em quarentena ou revisão. Aguarde a varredura e a análise documental antes de marcar o pacote como pronto." };
     }
     if (result.kind === "MISSING_EVIDENCE") {
       return { ok: false, message: "Para marcar o pacote como pronto, é necessário ao menos um documento do tipo correspondente, com scan limpo e revisão documental aceita." };
