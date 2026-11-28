@@ -1,0 +1,1 @@
+ALTER TABLE "AuditEvent" ALTER COLUMN "caseId" DROP NOT NULL;
