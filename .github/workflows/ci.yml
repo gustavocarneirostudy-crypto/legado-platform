@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Upgrade npm to a peer-resolution-fixed release
+        run: npm install --global npm@11.6.0
       - run: npm install
       - name: Generate Prisma Client
         run: npx prisma generate
