@@ -81,6 +81,7 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Estados finais não podem receber segunda decisão.
 - Nenhuma URL pública/pré-assinada deve ser gravada em `storageRef`, logs ou auditoria.
 - Sem Blob privado configurado, o endpoint não recebe arquivos; sem scanner real, os arquivos enviados permanecem em quarentena e não são exibidos na fila de analistas.
+- Após cinco leases sem resultado válido, o arquivo permanece em quarentena e a interface sinaliza intervenção operacional.
 
 
 ## Callback do scanner

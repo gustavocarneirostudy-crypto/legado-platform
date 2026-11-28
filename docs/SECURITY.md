@@ -28,7 +28,7 @@
 - Papéis de beneficiário, testemunha, analista e auditor ainda não têm autorização completa no backend.
 - O cadastro de beneficiários está disponível apenas no contexto do titular autenticado; reivindicação por beneficiário ainda não está implementada.
 - O provedor de e-mail compartilhado do Neon é somente para desenvolvimento/testes. Produção exige SMTP próprio e domínio confiável.
-- Não há armazenamento documental privado, antivírus, KYC/IDV, biometria ou assinatura qualificada integrados.
+- O Blob privado e o scanner antimalware ainda não estão conectados ao projeto correto; o código de upload e fila está preparado, mas falha fechado. KYC/IDV, biometria e assinatura qualificada ainda não estão integrados.
 - Não usar dados pessoais, documentos reais ou valores patrimoniais reais nesta versão.
 
 ## Contestação de beneficiário
@@ -64,7 +64,7 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - O portal não revela valor total da posição, documentos de outros beneficiários nem dados pessoais do titular.
 - Uma comunicação registrada não prova o óbito, identidade, parentesco ou autorização de transferência.
 - Menores e pessoas representadas dependem de comprovação própria do representante legal e revisão humana; o protótipo não executa esse procedimento.
-- Não há upload documental, biometria, notificação real, escolha operacional ou movimentação de ativos no portal.
+- O upload documental está implementado no código, mas permanece desabilitado até conectar Blob privado e scanner real. Também não há biometria, notificação real, escolha operacional ou movimentação de ativos no portal.
 
 
 ## Associação da conta do beneficiário
@@ -73,7 +73,7 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - O vínculo registra apenas a associação da conta ao registro e a data de confirmação do e-mail. A auditoria guarda identificadores e o método de associação, sem copiar o endereço de e-mail.
 - O estado inicial é `EMAIL_CONFIRMED`; ele não significa identidade civil verificada, parentesco comprovado, representação legal ou reconhecimento de direito sucessório.
 - O portal continua consultando somente reivindicações abertas vinculadas ao e-mail confirmado. A associação não amplia o escopo de acesso a outros titulares ou processos.
-- Upload privado, validação documental, KYC/IDV e comprovação de parentesco permanecem desabilitados até integração com armazenamento privado e fornecedor especializado.
+- O upload privado e a revisão de legibilidade/tipo documental estão implementados no código, mas só são ativados com Blob privado e scanner real. KYC/IDV e comprovação de parentesco ainda dependem de fornecedor e processo especializado.
 
 
 ## Controle efetivo do vínculo do beneficiário

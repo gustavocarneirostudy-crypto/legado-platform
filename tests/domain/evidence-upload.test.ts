@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   detectEvidenceMimeType,
+  MAX_EVIDENCE_PER_CLAIM,
   evidenceExtension,
   isEvidenceReviewCodeAllowed,
   isEvidenceUploadClaimStatusAllowed,
@@ -8,6 +9,10 @@ import {
 } from "@/lib/domain/evidence-upload";
 
 describe("evidence upload validation", () => {
+  it("caps each claim at ten evidence files", () => {
+    expect(MAX_EVIDENCE_PER_CLAIM).toBe(10);
+  });
+
   const uuid = "b8e5d5f4-2e7a-4b88-8a1f-2c4b8c8f9a10";
 
   it("maps only the supported MIME types to safe extensions", () => {

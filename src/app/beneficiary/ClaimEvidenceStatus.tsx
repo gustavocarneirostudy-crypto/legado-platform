@@ -8,7 +8,8 @@ const typeLabels: Record<string, string> = {
   OTHER: "Outro documento",
 };
 
-function getStatusLabel(status: string, scanStatus: string): string {
+function getStatusLabel(status: string, scanStatus: string, scanAttempts: number): string {
+  if (status === "QUARANTINED" && scanAttempts >= 5) return "Verificação pendente de intervenção operacional";
   if (status === "QUARANTINED" && scanStatus === "PENDING") return "Em quarentena · aguardando varredura";
   if (status === "QUARANTINED" && scanStatus === "ERROR") return "Varredura com falha · aguardando nova tentativa";
   if (status === "PENDING_REVIEW" && scanStatus === "CLEAN") return "Varredura limpa · aguardando analista";
@@ -30,6 +31,7 @@ export async function ClaimEvidenceStatus({ claimId }: Props) {
       type: true,
       status: true,
       scanStatus: true,
+      scanAttempts: true,
       createdAt: true,
     },
   });
@@ -49,7 +51,7 @@ export async function ClaimEvidenceStatus({ claimId }: Props) {
               <strong>{typeLabels[item.type] ?? "Documento"}</strong>
               <span>{item.createdAt.toLocaleString("pt-BR")}</span>
             </div>
-            <small data-status={item.status}>{getStatusLabel(item.status, item.scanStatus)}</small>
+            <small data-status={item.status}>{getStatusLabel(item.status, item.scanStatus, item.scanAttempts)}</small>
           </li>
         ))}
       </ul>
