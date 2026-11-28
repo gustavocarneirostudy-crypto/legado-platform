@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 import { WitnessPortal } from "./WitnessPortal";
+import { signOutAction } from "../auth/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,10 @@ export default async function WitnessPage() {
   if (!session?.user) redirect("/auth/sign-in");
 
   const user = await ensureAppUser(session.user);
+  const holderProfile = await prisma.holder.findUnique({
+    where: { userId: user.id },
+    select: { id: true },
+  });
   const rows = await prisma.trustedWitness.findMany({
     where: { email: user.email, active: true },
     include: {
@@ -86,7 +91,13 @@ export default async function WitnessPage() {
           <p>As estruturas abaixo cadastraram seu endereço como contato de confiança.</p>
         </div>
         <WitnessPortal initialAssignments={assignments} />
-        <p className="auth-footer"><Link href="/">Ir para meu painel</Link></p>
+        {holderProfile ? (
+          <p className="auth-footer"><Link href="/">Ir para meu painel</Link></p>
+        ) : (
+          <form action={signOutAction} className="auth-footer">
+            <button className="workspace-signout" type="submit">Sair da conta</button>
+          </form>
+        )}
       </section>
     </main>
   );
