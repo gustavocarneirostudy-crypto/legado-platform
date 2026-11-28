@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Scanner de evidências não configurado." }, { status: 503 });
   }
 
-  if (!isPrivateEvidenceStorageConfigured()) {
+  if (!isPrivateEvidenceStorageConfigured(request)) {
     return NextResponse.json({ error: "Armazenamento privado não configurado." }, { status: 503 });
   }
 

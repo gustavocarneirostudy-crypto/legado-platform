@@ -128,3 +128,5 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - Os únicos resultados são `READY_FOR_SPECIALIST`, `NEEDS_DOCUMENTS` e `BLOCKED`. Não existe opção de confirmar identidade civil, parentesco ou representação legal nesta tela.
 - `READY_FOR_SPECIALIST` significa apenas que o pacote foi pré-analisado e organizado. Nenhum documento é enviado a fornecedor externo por esta ação e nenhuma verificação KYC/IDV ou decisão jurídica é simulada.
 - A visualização protegida de documentos também permite arquivos já aceitos para a próxima etapa, sempre com autenticação de analista, scan limpo, Blob privado e evento de auditoria.
+
+- A detecção de configuração privada reconhece OIDC no runtime Vercel (store conectado por `BLOB_STORE_ID` e contexto OIDC da plataforma) e token estático apenas para desenvolvimento local. Não exige que `VERCEL_OIDC_TOKEN` exista como variável de ambiente em runtime, pois as Functions recebem o token OIDC no cabeçalho de contexto da requisição.

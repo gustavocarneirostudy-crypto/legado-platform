@@ -83,7 +83,7 @@ export default async function HumanReviewPage() {
         select: { analystId: true },
       },
     },
-  }), prisma.evidence.count({ where: { status: "PENDING_REVIEW", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" } }), prisma.beneficiaryClaim.count({ where: { status: { in: ["CONTACT_PENDING", "DOCUMENTS_PENDING", "IDENTITY_REVIEW", "NEEDS_DOCUMENTS"] }, case: { status: { not: "CLOSED" } }, evidence: { some: { status: "VERIFIED", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" } } } })]);
+  }), prisma.evidence.count({ where: { status: "PENDING_REVIEW", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" } }), prisma.beneficiaryClaim.count({ where: { status: { in: ["CONTACT_PENDING", "DOCUMENTS_PENDING", "IDENTITY_REVIEW", "NEEDS_DOCUMENTS"] }, case: { status: { not: "CLOSED" } }, evidence: { some: { status: "VERIFIED", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" } }, challenges: { none: { status: "OPEN" } } } })]);
 
   return (
     <main className="auth-shell">

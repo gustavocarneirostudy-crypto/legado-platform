@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ evidenceId: string }> };
 
-export async function GET(_request: Request, context: RouteContext) {
+export async function GET(request: Request, context: RouteContext) {
   const { data: session } = await auth.getSession();
   if (!session?.user) {
     return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
@@ -27,7 +27,7 @@ export async function GET(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Acesso restrito a analistas." }, { status: 403 });
   }
 
-  if (!isPrivateEvidenceStorageConfigured()) {
+  if (!isPrivateEvidenceStorageConfigured(request)) {
     return NextResponse.json({ error: "Armazenamento privado não configurado." }, { status: 503 });
   }
 

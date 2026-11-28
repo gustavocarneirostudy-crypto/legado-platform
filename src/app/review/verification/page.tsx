@@ -56,6 +56,7 @@ export default async function ClaimVerificationPage() {
         status: { in: ["CONTACT_PENDING", "DOCUMENTS_PENDING", "IDENTITY_REVIEW", "NEEDS_DOCUMENTS"] },
         case: { status: { not: "CLOSED" } },
         evidence: { some: acceptedEvidenceWhere },
+        challenges: { none: { status: "OPEN" } },
       },
       orderBy: { updatedAt: "asc" },
       take: 50,

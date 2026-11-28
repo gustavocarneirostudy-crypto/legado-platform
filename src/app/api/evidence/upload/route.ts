@@ -281,7 +281,7 @@ async function onUploadCompleted(input: {
 }
 
 export async function POST(request: Request) {
-  if (!isPrivateEvidenceStorageConfigured()) {
+  if (!isPrivateEvidenceStorageConfigured(request)) {
     return NextResponse.json(
       { error: "Armazenamento privado de evidências não configurado." },
       { status: 503 },

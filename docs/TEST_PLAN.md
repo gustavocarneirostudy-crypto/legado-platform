@@ -124,3 +124,7 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Registrar mudança de estado e IDs dos documentos na auditoria sem copiar conteúdo documental.
 - Beneficiário deve visualizar apenas o status da pré-análise do próprio processo, nunca IDs internos, documentos ou dados do analista.
 - A pré-análise não pode marcar IDENTITY_VERIFIED, aprovar direitos, avançar para escolha de resgate/portabilidade ou criar execução.
+
+- Confirmar que a detecção de storage aceita OIDC em runtime Vercel somente com store conectado e modo privado explícito; em ambiente local, aceitar token estático apenas com store ID e chave pública de callback.
+- Rejeitar configuração sem BLOB_STORE_ID, BLOB_WEBHOOK_PUBLIC_KEY ou EVIDENCE_BLOB_ACCESS_MODE=private.
+- Não exibir reivindicações com contestação aberta na fila de pré-análise; a ação do servidor também deve rejeitar a atualização.
