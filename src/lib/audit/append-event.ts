@@ -32,6 +32,11 @@ export async function appendAuditEvent(
     action: input.action,
     occurredAt: createdAt.toISOString(),
     previousHash: previous?.hash ?? null,
+    caseId: input.caseId ?? null,
+    previousState: input.previousState ?? null,
+    newState: input.newState ?? null,
+    ruleVersion: input.ruleVersion ?? null,
+    payload: input.payload,
   });
 
   return tx.auditEvent.create({
