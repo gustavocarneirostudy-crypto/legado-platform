@@ -39,3 +39,32 @@
 .auth-footer a{color:var(--navy);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .auth-note{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.6;text-align:center}
 @media(max-width:520px){.auth-card{padding:28px 22px;border-radius:17px}}
+
+
+/* Holder onboarding and beneficiary designations */
+.auth-card-wide{width:min(100%,820px)}
+.beneficiary-manager{display:grid;gap:24px}
+.designation-current{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fbfbf8}
+.designation-current-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.designation-current-head h2,.auth-heading h2{margin:6px 0 0;color:var(--navy);font-family:Manrope,sans-serif;font-size:19px}
+.designation-status{padding:5px 10px;border-radius:99px;background:#edf5ef;color:#2d6b42;font-size:11px;font-weight:700}
+.designation-list{display:grid;gap:8px}
+.designation-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.designation-row div{display:grid;gap:3px}
+.designation-row strong{font-size:13px}
+.designation-row span{color:var(--muted);font-size:11px}
+.designation-row b{color:var(--navy);font-size:14px}
+.designation-form{gap:18px}
+.beneficiary-fieldset{min-width:0;margin:0;padding:16px;border:1px solid var(--line);border-radius:13px}
+.beneficiary-fieldset legend{padding:0 8px;color:var(--navy);font-size:12px;font-weight:700}
+.beneficiary-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.share-field{max-width:220px}
+.designation-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.secondary-action{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font-size:12px;font-weight:700}
+.secondary-action:disabled{opacity:.5;cursor:not-allowed}
+.remove-beneficiary{margin-top:12px;padding:6px 0;border:0;background:transparent;color:#a64036;font-size:11px;font-weight:700}
+.share-total{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+.share-total strong{color:#a64036;font-size:14px}
+.share-total.valid strong{color:#2d6b42}
+.auth-success{padding:11px 12px;border:1px solid #cce5d2;border-radius:10px;background:#f3faf4;color:#28623b;font-size:13px}
+@media(max-width:640px){.beneficiary-fields{grid-template-columns:1fr}.share-field{max-width:none}.auth-card-wide{padding:26px 18px}}
