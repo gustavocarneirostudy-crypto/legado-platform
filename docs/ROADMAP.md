@@ -11,6 +11,7 @@
 - Cadastro e desativação de testemunhas.
 - Portal de testemunhas associado a e-mail verificado.
 - Comunicação de possível falecimento e abertura de caso com reivindicações iniciais.
+- Confirmações independentes por testemunhas diferentes do comunicante, com trilha de auditoria.
 - Consulta de processos e trilha de auditoria por estrutura.
 - APIs autenticadas e segregadas pelo titular/testemunha.
 - Trilha de auditoria encadeada por SHA-256, incluindo payload e transições.
