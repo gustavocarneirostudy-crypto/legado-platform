@@ -91,6 +91,7 @@ export default async function WitnessPage() {
           <p>As estruturas abaixo cadastraram seu endereço como contato de confiança.</p>
         </div>
         <WitnessPortal initialAssignments={assignments} />
+        <p className="auth-footer"><Link href="/access">Alternar contexto de acesso</Link></p>
         {holderProfile ? (
           <p className="auth-footer"><Link href="/">Ir para meu painel</Link></p>
         ) : (
