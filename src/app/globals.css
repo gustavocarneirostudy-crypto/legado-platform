@@ -190,3 +190,20 @@
 .beneficiary-portal-footer>a{color:#94784f;font-size:12px;font-weight:700;text-decoration:none}
 .beneficiary-portal-footer>span{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 @media(max-width:600px){.beneficiary-claim-head{flex-direction:column}.beneficiary-claim-meta{grid-template-columns:1fr 1fr}.beneficiary-portal-footer{align-items:flex-start;flex-direction:column}}
+
+/* Multi-context access and beneficiary contact request */
+.access-card{max-width:760px}
+.access-options{display:grid;gap:11px}
+.access-option{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 18px;border:1px solid var(--line);border-radius:13px;background:#fff;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s}
+.access-option:hover{border-color:#c9ad88;transform:translateY(-1px);box-shadow:0 8px 22px rgba(26,39,49,.06)}
+.access-option-copy{display:grid;gap:6px;min-width:0}
+.access-option-copy .eyebrow{font-size:9px}
+.access-option-copy strong{color:var(--navy);font:700 16px Manrope,sans-serif}
+.access-option-copy small{color:var(--muted);font-size:12px;line-height:1.5}
+.access-option-arrow{flex:none;color:#a17f55;font-size:25px}
+.access-signout{display:flex;justify-content:center;margin-top:18px}
+.beneficiary-contact-action{display:grid;justify-items:start;gap:8px;margin-top:13px}
+.beneficiary-contact-action .secondary-action{min-height:40px;padding:0 14px}
+.beneficiary-contact-confirmed{display:inline-flex;padding:7px 10px;border:1px solid #d7e8dc;border-radius:8px;background:#f1f8f3;color:#39765d;font-size:11px;font-weight:700}
+.beneficiary-contact-message{margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+@media(max-width:600px){.access-option{align-items:flex-start;padding:15px}.access-option-copy strong{font-size:14px}.access-option-copy small{font-size:11px}.beneficiary-contact-action{width:100%}.beneficiary-contact-action .secondary-action{width:100%}}
