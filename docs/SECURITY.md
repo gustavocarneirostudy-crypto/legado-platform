@@ -39,3 +39,14 @@
 - Regras jurídicas revisadas por profissionais habilitados em cada jurisdição real.
 
 O protótipo não substitui cartórios, advogados, tribunais, instituições financeiras ou autoridades competentes.
+
+
+## Portal do beneficiário
+
+- A consulta exige sessão autenticada e endereço de e-mail confirmado pelo fluxo OTP.
+- O servidor retorna somente reivindicações associadas ao e-mail exato da conta autenticada e com processo não encerrado.
+- A página não permite busca por nome, CPF, número de processo ou patrimônio.
+- O portal não revela valor total da posição, documentos de outros beneficiários nem dados pessoais do titular.
+- Uma comunicação registrada não prova o óbito, identidade, parentesco ou autorização de transferência.
+- Menores e pessoas representadas dependem de comprovação própria do representante legal e revisão humana; o protótipo não executa esse procedimento.
+- Não há upload documental, biometria, notificação real, escolha operacional ou movimentação de ativos no portal.
