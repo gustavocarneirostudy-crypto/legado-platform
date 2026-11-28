@@ -69,6 +69,7 @@ npm run db:seed
 - /witnesses — cadastro e desativação de testemunhas.
 - /witness — portal da testemunha e comunicação de possível falecimento.
 - /cases — consulta de processos sucessórios.
+- /jurisdictions — consulta das regras fictícias vigentes e suas versões.
 - /audit — consulta da trilha de auditoria e verificação das cadeias.
 - /demo — dashboard sintético original, apenas para demonstração.
 
@@ -81,6 +82,7 @@ npm run db:seed
 - DELETE /api/witnesses/:witnessId — desativação de testemunha.
 - GET /api/witness/assignments — estruturas associadas ao e-mail verificado.
 - POST /api/witness/report — comunicação de possível falecimento e abertura do processo.
+- GET /api/jurisdictions — consulta das versões vigentes de regras.
 - POST /api/compliance/evaluate — avaliação demonstrativa com versões vigentes das duas jurisdições.
 - POST /api/rescue/calculate — cálculo demonstrativo com tabela de penalidades versionada.
 - GET /api/audit — eventos relacionados à estrutura e verificação da cadeia.
