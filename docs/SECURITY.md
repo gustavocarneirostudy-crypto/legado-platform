@@ -1,9 +1,31 @@
 # Segurança e privacidade
 
-- Usar somente dados sintéticos; não coletar biometria real nem documentos reais.
-- Não incluir PII, tokens, senhas ou conteúdo documental em logs.
-- Proteger endpoints com autenticação e autorização por papel antes de qualquer uso com dados reais.
-- Guardar arquivos em armazenamento privado, com controle de acesso e criptografia, em evolução futura.
-- Registrar metadados e hashes na auditoria; não publicar documentos pessoais em rede pública.
+## Controles implementados no protótipo
+- Identidade e sessão gerenciadas pelo Neon Managed Better Auth.
+- Verificação de e-mail por OTP obrigatória no cadastro.
+- Cookie de sessão protegido por segredo de ambiente; não armazenar esse segredo no Git.
+- Rotas de titular, beneficiários, designações e auditoria exigem sessão autenticada.
+- Consultas e alterações de designações são limitadas ao titular associado à conta autenticada.
+- Validação de entrada com Zod e validação de percentuais no servidor.
+- Conexão PostgreSQL via Prisma; URL pooled para runtime e URL direta para migrations.
+- Eventos de auditoria encadeados por SHA-256. O hash cobre ator, ação, caso, estados, versão da regra, payload e hash anterior.
+- CI executa npm audit, TypeScript, testes unitários e build de produção.
 
-A interface e os endpoints de demonstração não constituem um sistema de produção. Autenticação persistente, autorização no backend, gestão segura de documentos, assinatura qualificada e integração com autoridades não estão implementadas na versão 0.1.
+## Limites de segurança atuais
+- O hash encadeado permite detectar alterações nos eventos se a cadeia não for recalculada; não torna o banco inviolável. Um administrador com privilégios suficientes ainda poderia reescrever registros e hashes.
+- Não há ainda checkpoint externo assinado, armazenamento WORM ou trilha independente.
+- O seletor de perfil do dashboard é demonstrativo e não concede permissões reais.
+- Papéis de beneficiário, testemunha, analista e auditor ainda não têm autorização completa no backend.
+- O cadastro de beneficiários está disponível apenas no contexto do titular autenticado; reivindicação por beneficiário ainda não está implementada.
+- O provedor de e-mail compartilhado do Neon é somente para desenvolvimento/testes. Produção exige SMTP próprio e domínio confiável.
+- Não há armazenamento documental privado, antivírus, KYC/IDV, biometria ou assinatura qualificada integrados.
+- Não usar dados pessoais, documentos reais ou valores patrimoniais reais nesta versão.
+
+## Requisitos antes de produção
+- Revisão independente de autenticação, autorização, isolamento entre titulares e gestão de sessão.
+- Provedor de identidade/documentos e armazenamento privado com criptografia, URLs assinadas e política de retenção.
+- Segredos de produção em gerenciador de segredos, nunca em arquivos versionados.
+- Backups, recuperação, monitoramento, resposta a incidentes e política de exclusão/retention.
+- Regras jurídicas revisadas por profissionais habilitados em cada jurisdição real.
+
+O protótipo não substitui cartórios, advogados, tribunais, instituições financeiras ou autoridades competentes.
