@@ -133,8 +133,12 @@ export default async function BeneficiaryPortalPage() {
         ) : (
           <div className="beneficiary-claim-list">
             <div className="beneficiary-list-intro">
-              <strong>{claims.length} processo(s) vinculado(s)</strong>
-              <span>Os dados patrimoniais completos e documentos de terceiros não são exibidos nesta etapa.</span>
+              <strong>
+                {claims.every((claim) => isBeneficiaryAccountLinkActive(claim.accountLinkStatus))
+                  ? `${claims.length} processo(s) vinculado(s)`
+                  : "Há registros que exigem associação da conta"}
+              </strong>
+              <span>Os detalhes só são exibidos depois que a associação da conta é confirmada.</span>
             </div>
             {claims.map((claim) => {
               const presentation = getBeneficiaryClaimPresentation(claim.status);
