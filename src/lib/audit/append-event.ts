@@ -1,0 +1,52 @@
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "@prisma/client";
+import { hashAuditEntry } from "@/lib/domain/audit";
+
+type AppendAuditEventInput = {
+  actorId: string;
+  action: string;
+  payload: Prisma.InputJsonValue;
+  caseId?: string | null;
+  previousState?: string | null;
+  newState?: string | null;
+  ruleVersion?: string | null;
+};
+
+export async function appendAuditEvent(
+  tx: Prisma.TransactionClient,
+  input: AppendAuditEventInput,
+) {
+  // Serialize writes from the same actor so two concurrent requests cannot fork the hash chain.
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${input.actorId}))`;
+
+  const previous = await tx.auditEvent.findFirst({
+    where: { actorId: input.actorId },
+    orderBy: { createdAt: "desc" },
+    select: { hash: true },
+  });
+
+  const createdAt = new Date();
+  const entry = hashAuditEntry({
+    id: randomUUID(),
+    actor: input.actorId,
+    action: input.action,
+    occurredAt: createdAt.toISOString(),
+    previousHash: previous?.hash ?? null,
+  });
+
+  return tx.auditEvent.create({
+    data: {
+      id: entry.id,
+      caseId: input.caseId ?? null,
+      actorId: input.actorId,
+      action: input.action,
+      previousState: input.previousState ?? null,
+      newState: input.newState ?? null,
+      ruleVersion: input.ruleVersion ?? null,
+      payload: input.payload,
+      previousHash: entry.previousHash,
+      hash: entry.hash,
+      createdAt,
+    },
+  });
+}
