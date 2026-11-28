@@ -8,7 +8,7 @@ export type BeneficiaryClaimPresentation = {
 const presentations: Record<ClaimStatus, BeneficiaryClaimPresentation> = {
   REPORTED: {
     label: "Comunicação recebida",
-    nextStep: "A comunicação foi registrada, mas ainda não comprova o falecimento nem autoriza qualquer transferência.",
+    nextStep: "A comunicação foi registrada, mas ainda não comprova o falecimento e não autoriza qualquer transferência.",
   },
   CONTACT_PENDING: {
     label: "Contato pendente",
