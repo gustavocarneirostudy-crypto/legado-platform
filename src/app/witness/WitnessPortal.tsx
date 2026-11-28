@@ -48,7 +48,7 @@ export function WitnessPortal({ initialAssignments }: { initialAssignments: Assi
               ...item,
               activeCase: {
                 ...item.activeCase,
-                confirmationCount: item.activeCase.confirmationCount + 1,
+                confirmationCount: result.result.confirmationCount,
                 alreadyConfirmed: true,
                 canConfirm: false,
               },
