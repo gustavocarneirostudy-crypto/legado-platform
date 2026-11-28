@@ -133,6 +133,8 @@ export function WitnessPortal({ initialAssignments }: { initialAssignments: Assi
                     <small>Você comunicou o evento e não pode confirmar a própria comunicação.</small>
                   ) : assignment.activeCase.alreadyConfirmed ? (
                     <small>Sua confirmação já foi registrada.</small>
+                  ) : assignment.activeCase.status !== "REPORTED" ? (
+                    <small>Esta etapa não permite novas confirmações de testemunhas.</small>
                   ) : assignment.activeCase.canConfirm ? (
                     <button
                       type="button"
