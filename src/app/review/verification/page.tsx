@@ -132,7 +132,7 @@ export default async function ClaimVerificationPage() {
                   <div className="claim-verification-evidence">
                     <strong>Documentos disponíveis para conferência</strong>
                     {claim.evidence.map((item) => (
-                      {storageReady ? (
+                      storageReady ? (
                         <a
                           key={item.id}
                           href={"/api/evidence/" + encodeURIComponent(item.id) + "/content"}
