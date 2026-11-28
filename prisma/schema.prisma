@@ -256,7 +256,7 @@ model RuleVersion {
 
 model AuditEvent {
   id            String         @id @default(cuid())
-  caseId        String
+  caseId        String?
   actorId       String?
   action        String
   previousState String?
@@ -266,7 +266,7 @@ model AuditEvent {
   previousHash  String?
   hash          String
   createdAt     DateTime       @default(now())
-  case          SuccessionCase @relation(fields: [caseId], references: [id])
+  case          SuccessionCase? @relation(fields: [caseId], references: [id])
   actor         User?          @relation("AuditActor", fields: [actorId], references: [id])
   @@index([caseId, createdAt])
 }
