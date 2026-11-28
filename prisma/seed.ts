@@ -15,6 +15,14 @@ const ruleDefinitions = {
       minorsRequireCustody: true,
       directAdultReceipt: true,
       nonResidentCustodian: false,
+      analystReviewRequired: false,
+      rescuePenalty: {
+        maturedRate: 0,
+        tiers: [
+          { minMonths: 0, maxMonthsExclusive: 12, rate: 0.03 },
+          { minMonths: 12, maxMonthsExclusive: null, rate: 0 },
+        ],
+      },
     },
   },
   BOREAL: {
@@ -27,7 +35,15 @@ const ruleDefinitions = {
       contestationDays: 15,
       analystReviewRequired: true,
       minorsRequireCustody: true,
+      directAdultReceipt: true,
       nonResidentCustodian: true,
+      rescuePenalty: {
+        maturedRate: 0,
+        tiers: [
+          { minMonths: 0, maxMonthsExclusive: 18, rate: 0.05 },
+          { minMonths: 18, maxMonthsExclusive: null, rate: 0.01 },
+        ],
+      },
     },
   },
 } as const;
