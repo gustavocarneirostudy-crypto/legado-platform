@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAppUser } from "@/lib/auth/require-app-user";
 import { appendAuditEvent } from "@/lib/audit/append-event";
+import { jurisdictionRulesSchema } from "@/lib/domain/rule-schema";
 
 export const runtime = "nodejs";
 
@@ -14,6 +15,13 @@ const schema = z.object({
 class ActiveCaseExistsError extends Error {}
 class ActiveDesignationMissingError extends Error {}
 class WitnessNotAuthorizedError extends Error {}
+class ActiveRuleUnavailableError extends Error {}
+class ActiveRuleInvalidError extends Error {}
+class InsufficientWitnessPoolError extends Error {
+  constructor(readonly required: number, readonly actual: number) {
+    super("A estrutura ainda não possui o número mínimo de testemunhas ativas.");
+  }
+}
 
 export async function POST(request: Request) {
   const user = await requireAppUser();
@@ -38,6 +46,33 @@ export async function POST(request: Request) {
         select: { id: true, holderId: true },
       });
       if (!witness) throw new WitnessNotAuthorizedError();
+
+      const holder = await tx.holder.findUnique({
+        where: { id: witness.holderId },
+        select: { jurisdiction: true },
+      });
+      if (!holder) throw new WitnessNotAuthorizedError();
+
+      const now = new Date();
+      const ruleVersion = await tx.ruleVersion.findFirst({
+        where: {
+          jurisdiction: { code: holder.jurisdiction },
+          effectiveAt: { lte: now },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        },
+        orderBy: [{ effectiveAt: "desc" }, { version: "desc" }],
+      });
+      if (!ruleVersion) throw new ActiveRuleUnavailableError();
+
+      const parsedRules = jurisdictionRulesSchema.safeParse(ruleVersion.rules);
+      if (!parsedRules.success) throw new ActiveRuleInvalidError();
+
+      const activeWitnessCount = await tx.trustedWitness.count({
+        where: { holderId: witness.holderId, active: true },
+      });
+      if (activeWitnessCount < parsedRules.data.trustedWitnessPool) {
+        throw new InsufficientWitnessPoolError(parsedRules.data.trustedWitnessPool, activeWitnessCount);
+      }
 
       const existingCase = await tx.successionCase.findFirst({
         where: { holderId: witness.holderId, status: { not: "CLOSED" } },
@@ -77,12 +112,14 @@ export async function POST(request: Request) {
         action: "SUCCESSION_CASE_REPORTED",
         previousState: null,
         newState: "REPORTED",
-        ruleVersion: "LEGADO-CASE-1",
+        ruleVersion: ruleVersion.version,
         payload: {
           holderId: witness.holderId,
           designationVersionId: designation.id,
           claimsCreated: designation.allocations.length,
           witnessId: witness.id,
+          activeWitnessCount,
+          requiredWitnessPool: parsedRules.data.trustedWitnessPool,
         } as Prisma.InputJsonObject,
       });
 
@@ -98,6 +135,19 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof WitnessNotAuthorizedError) {
       return NextResponse.json({ error: "Não foi possível validar esta solicitação." }, { status: 404 });
+    }
+    if (error instanceof ActiveRuleUnavailableError) {
+      return NextResponse.json({ error: "Não há uma versão de regras vigente para esta jurisdição." }, { status: 503 });
+    }
+    if (error instanceof ActiveRuleInvalidError) {
+      return NextResponse.json({ error: "A configuração de regras vigente precisa ser revisada." }, { status: 503 });
+    }
+    if (error instanceof InsufficientWitnessPoolError) {
+      return NextResponse.json({
+        error: `Esta jurisdição exige pelo menos ${error.required} testemunhas ativas antes da comunicação. Atualmente há ${error.actual}.`,
+        required: error.required,
+        actual: error.actual,
+      }, { status: 409 });
     }
     if (error instanceof ActiveCaseExistsError) {
       return NextResponse.json({ error: "Já existe um processo sucessório em andamento para esta estrutura." }, { status: 409 });
