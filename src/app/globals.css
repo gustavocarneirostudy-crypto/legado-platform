@@ -273,3 +273,18 @@
 .evidence-review-buttons{display:flex;flex-wrap:wrap;gap:8px}
 .evidence-review-buttons button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:640px){.evidence-review-buttons{display:grid}.evidence-review-buttons button{width:100%}}
+
+
+.claim-evidence-status{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.claim-evidence-status-heading{display:flex;align-items:center;justify-content:space-between}
+.claim-evidence-status-heading strong{color:var(--navy);font-size:12px}
+.claim-evidence-status-heading span{color:var(--muted);font-size:11px;font-weight:700}
+.claim-evidence-status ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.claim-evidence-status li{display:grid;gap:4px;padding:10px;border-radius:8px;background:#f8f8f5}
+.claim-evidence-status li div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.claim-evidence-status li strong{color:var(--navy);font-size:11px}
+.claim-evidence-status li span,.claim-evidence-status li small,.claim-evidence-status>p{color:var(--muted);font-size:10px;line-height:1.5}
+.claim-evidence-status li small[data-status="VERIFIED"]{color:#39765d}
+.claim-evidence-status li small[data-status="REJECTED"]{color:#9b4b3e}
+.claim-evidence-status>p{margin:0}
+@media(max-width:600px){.claim-evidence-status li div{align-items:flex-start;flex-direction:column;gap:2px}}

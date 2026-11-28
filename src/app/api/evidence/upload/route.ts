@@ -18,6 +18,7 @@ import {
   isEvidenceUploadClaimStatusAllowed,
   isEvidenceUploadPathname,
   MAX_EVIDENCE_SIZE_BYTES,
+  MAX_EVIDENCE_PER_CLAIM,
   type EvidenceContentType,
 } from "@/lib/domain/evidence-upload";
 import { isPrivateEvidenceStorageConfigured } from "@/lib/storage/vercel-blob";
@@ -212,6 +213,9 @@ async function onUploadCompleted(input: {
       const claim = await findAuthorizedClaim(tx, payload.userId, payload.claimId);
       if (!claim) return { kind: "UNAUTHORIZED" as const };
 
+      const evidenceCount = await tx.evidence.count({ where: { claimId: claim.id } });
+      if (evidenceCount >= MAX_EVIDENCE_PER_CLAIM) return { kind: "LIMIT_REACHED" as const };
+
       const evidence = await tx.evidence.create({
         data: {
           claimId: claim.id,
@@ -254,6 +258,10 @@ async function onUploadCompleted(input: {
     if (result.kind === "CONFLICT") {
       await deletePrivateBlob(payload.pathname);
       throw new EvidenceUploadError("O objeto já está associado a outro envio.", 409);
+    }
+    if (result.kind === "LIMIT_REACHED") {
+      await deletePrivateBlob(payload.pathname);
+      throw new EvidenceUploadError("Este processo atingiu o limite de 10 documentos. Solicite orientação pelo canal oficial.", 409);
     }
   } catch (error) {
     if (
@@ -329,6 +337,10 @@ export async function POST(request: Request) {
         );
         if (!claim) {
           throw new EvidenceUploadError("Esta conta não possui um vínculo ativo para enviar documentos neste processo.", 403);
+        }
+        const evidenceCount = await prisma.evidence.count({ where: { claimId: payload.claimId } });
+        if (evidenceCount >= MAX_EVIDENCE_PER_CLAIM) {
+          throw new EvidenceUploadError("Este processo atingiu o limite de 10 documentos.", 409);
         }
 
         const validUntil = Date.now() + 5 * 60 * 1000;

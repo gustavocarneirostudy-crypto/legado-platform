@@ -103,7 +103,7 @@ export function ClaimEvidenceUpload({ claimId, claimStatus, storageReady }: Prop
       <div>
         <span className="eyebrow">DOCUMENTAÇÃO DO PROCESSO</span>
         <strong>Enviar documento para análise</strong>
-        <p>PDF, JPEG ou PNG · até 10 MB. O arquivo será colocado em quarentena e só seguirá para análise após uma varredura antimalware limpa.</p>
+        <p>PDF, JPEG ou PNG · até 10 MB por arquivo · máximo de 10 documentos por processo. O arquivo será colocado em quarentena e só seguirá para análise após uma varredura antimalware limpa.</p>
       </div>
       <form onSubmit={submit} className="evidence-upload-form">
         <label>

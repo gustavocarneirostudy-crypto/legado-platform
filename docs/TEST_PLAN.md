@@ -80,7 +80,7 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Aprovação humana move para `VERIFIED/CLEAN`; rejeição move para `REJECTED/CLEAN`.
 - Estados finais não podem receber segunda decisão.
 - Nenhuma URL pública/pré-assinada deve ser gravada em `storageRef`, logs ou auditoria.
-- Sem provedor privado e scanner configurados, o sistema não recebe nem disponibiliza arquivos.
+- Sem Blob privado configurado, o endpoint não recebe arquivos; sem scanner real, os arquivos enviados permanecem em quarentena e não são exibidos na fila de analistas.
 
 
 ## Callback do scanner
@@ -105,4 +105,7 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Visualização só para ANALYST e apenas em PENDING_REVIEW/CLEAN; visualização deve gerar auditoria e resposta no-store.
 - Revisão só pode ser concluída por ANALYST; a aprovação apenas encaminha para verificação de identidade/parentesco separada.
 - Usuário não pode marcar o próprio arquivo como limpo, verificado ou aprovado.
+- Limitar cada reivindicação a dez documentos, inclusive em uploads simultâneos; rejeitar o décimo primeiro e apagar o objeto órfão.
+- Reservar um documento por lease HMAC, com URL privada de dois minutos, lease de cinco minutos e limite de cinco tentativas.
+- Rejeitar callback com lease expirado, substituído ou hash divergente; aceitar callback duplicado idempotente.
 - Sem Blob privado e chave de callback, o endpoint retorna 503; sem scanner real, nenhum documento sai da quarentena.

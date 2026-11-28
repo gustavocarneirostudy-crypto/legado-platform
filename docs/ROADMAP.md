@@ -23,7 +23,7 @@
 - [concluído no nível de e-mail confirmado] Associar uma conta autenticada a um ou mais registros de beneficiário, sem declarar identidade civil comprovada.
 - Fluxo de reivindicação sem revelar se um beneficiário existe para terceiros.
 - [pendente] Prova de identidade e verificação de documentos por fornecedor especializado.
-- [pendente] Upload privado com URLs assinadas, criptografia, retenção e varredura antimalware; depende de armazenamento privado compatível e configuração de segredos.
+- [concluído no código; ativação pendente] Upload privado com URLs assinadas, hash SHA-256, quarentena, lease do scanner e fila de revisão; depende de Blob privado conectado e scanner antimalware real.
 - Prova de vínculo/parentesco e representação de menores.
 - Notificações transacionais por e-mail e canais alternativos.
 

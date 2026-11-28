@@ -10,6 +10,7 @@ import { ClaimContactRequest } from "./ClaimContactRequest";
 import { ClaimChallengeForm } from "./ClaimChallengeForm";
 import { ClaimIdentityLink } from "./ClaimIdentityLink";
 import { ClaimEvidenceUpload } from "./ClaimEvidenceUpload";
+import { ClaimEvidenceStatus } from "./ClaimEvidenceStatus";
 import { isPrivateEvidenceStorageConfigured } from "@/lib/storage/vercel-blob";
 
 export const dynamic = "force-dynamic";
@@ -181,6 +182,7 @@ export default async function BeneficiaryPortalPage() {
                         claimStatus={claim.status}
                         storageReady={evidenceStorageReady}
                       />
+                      <ClaimEvidenceStatus claimId={claim.id} />
                       <ClaimChallengeForm
                         claimId={claim.id}
                         initialStatus={claim.status}
