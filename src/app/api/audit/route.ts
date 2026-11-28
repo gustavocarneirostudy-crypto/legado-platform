@@ -27,6 +27,11 @@ export async function GET() {
       action: event.action,
       occurredAt: event.createdAt.toISOString(),
       previousHash: event.previousHash,
+      caseId: event.caseId,
+      previousState: event.previousState,
+      newState: event.newState,
+      ruleVersion: event.ruleVersion,
+      payload: event.payload,
     });
     if (expected.hash !== event.hash) {
       integrity = false;
