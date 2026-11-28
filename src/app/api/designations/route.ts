@@ -5,8 +5,20 @@ import { prisma } from "@/lib/prisma";
 import { requireAppUser } from "@/lib/auth/require-app-user";
 import { appendAuditEvent } from "@/lib/audit/append-event";
 import { validateDesignationAllocations } from "@/lib/domain/designations";
+import {
+  createBeneficiaryInstructions,
+  matchExistingBeneficiary,
+  normalizeBeneficiaryEmail,
+} from "@/lib/domain/beneficiary-identity";
 
 export const runtime = "nodejs";
+
+class AmbiguousBeneficiaryIdentityError extends Error {
+  constructor() {
+    super("A identidade de um beneficiário corresponde a mais de um registro.");
+    this.name = "AmbiguousBeneficiaryIdentityError";
+  }
+}
 
 const beneficiarySchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -112,22 +124,54 @@ export async function POST(request: Request) {
 
       const allocations: Prisma.BeneficiaryAllocationGetPayload<{ include: { beneficiary: true } }>[] = [];
       for (const item of parsed.data.beneficiaries) {
-        const beneficiary = await tx.beneficiary.create({
-          data: {
-            fullName: item.fullName,
-            email: item.email?.trim().toLowerCase() ?? null,
-            phone: item.phone ?? null,
+        const normalizedEmail = normalizeBeneficiaryEmail(item.email);
+        const identityFilters: Prisma.BeneficiaryWhereInput[] = [
+          {
+            fullName: { equals: item.fullName, mode: "insensitive" },
             jurisdiction: item.jurisdiction,
-            dateOfBirth: item.dateOfBirth ? new Date(item.dateOfBirth + "T00:00:00.000Z") : null,
+          },
+        ];
+        if (normalizedEmail) identityFilters.push({ email: normalizedEmail });
+
+        const candidates = await tx.beneficiary.findMany({
+          where: {
+            allocations: {
+              some: { designationVersion: { holderId: holder.id } },
+            },
+            OR: identityFilters,
+          },
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            jurisdiction: true,
+            dateOfBirth: true,
           },
         });
+
+        const match = matchExistingBeneficiary(item, candidates);
+        if (match.status === "ambiguous") throw new AmbiguousBeneficiaryIdentityError();
+
+        // Beneficiary is a stable identity record. Version-specific personal data
+        // is stored in allocation.instructions so older designations stay unchanged.
+        const beneficiary = match.status === "matched"
+          ? await tx.beneficiary.findUniqueOrThrow({ where: { id: match.beneficiaryId } })
+          : await tx.beneficiary.create({
+              data: {
+                fullName: item.fullName,
+                email: normalizedEmail,
+                phone: item.phone?.trim() || null,
+                jurisdiction: item.jurisdiction,
+                dateOfBirth: item.dateOfBirth ? new Date(item.dateOfBirth + "T00:00:00.000Z") : null,
+              },
+            });
 
         const allocation = await tx.beneficiaryAllocation.create({
           data: {
             designationVersionId: version.id,
             beneficiaryId: beneficiary.id,
             percentage: new Prisma.Decimal(item.percentage),
-            instructions: { relationship: item.relationship ?? null } as Prisma.InputJsonObject,
+            instructions: createBeneficiaryInstructions(item) as Prisma.InputJsonObject,
           },
           include: { beneficiary: true },
         });
@@ -153,7 +197,12 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ designation }, { status: 201 });
-  } catch {
+  } catch (error) {
+    if (error instanceof AmbiguousBeneficiaryIdentityError) {
+      return NextResponse.json({
+        error: "Não foi possível identificar com segurança um beneficiário já cadastrado. Confira o e-mail e a data de nascimento ou solicite revisão antes de criar uma nova versão.",
+      }, { status: 409 });
+    }
     return NextResponse.json({ error: "Não foi possível registrar a nova designação." }, { status: 500 });
   }
 }
