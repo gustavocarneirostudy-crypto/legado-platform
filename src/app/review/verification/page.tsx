@@ -147,7 +147,7 @@ export default async function ClaimVerificationPage() {
                           <span>{evidenceTypeLabels[item.type] ?? "Documento"} · {item.contentType ?? "Formato desconhecido"}</span>
                           <small>Visualização indisponível até conectar o Blob privado</small>
                         </div>
-                      )}
+                      )
                     ))}
                   </div>
                   <ClaimVerificationActions
