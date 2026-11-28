@@ -64,7 +64,7 @@ export async function GET() {
               confirmationCount,
               isReporter,
               alreadyConfirmed,
-              canConfirm: !isReporter && !alreadyConfirmed && claims.length > 0,
+              canConfirm: activeCase.status === "REPORTED" && !isReporter && !alreadyConfirmed && claims.length > 0,
             }
           : null,
       };
