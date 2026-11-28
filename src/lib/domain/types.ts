@@ -27,6 +27,8 @@ export type ComplianceResult = {
   ruleVersions: string[];
   distinctConfirmations: number;
   requiredConfirmations: number;
+  requiredTrustedWitnessPool: number;
+  contestationDays: number;
   reasons: string[];
   permittedDestinations: Array<"PORTABILITY" | "RESCUE">;
   requiresHumanReview: boolean;
