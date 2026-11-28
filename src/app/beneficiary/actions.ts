@@ -348,7 +348,7 @@ export async function linkBeneficiaryAccountAction(claimId: string): Promise<Act
         actorId: user.id,
         caseId: claim.caseId,
         action: "BENEFICIARY_ACCOUNT_LINKED",
-        previousState: existing?.status ?? null,
+        previousState: null,
         newState: "EMAIL_CONFIRMED",
         ruleVersion: "LEGADO-IDENTITY-LINK-1",
         payload: {
