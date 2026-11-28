@@ -78,3 +78,11 @@ O Object Storage do projeto Neon não está disponível na região atual `aws-sa
 - [pendente] Migração de dados legados de evidências, se houver registros criados fora do fluxo novo.
 
 A tabela Evidence estava vazia no banco principal quando esta etapa foi iniciada. O schema continua mantendo os campos legados `verified/verifiedAt` por compatibilidade, mas os novos fluxos devem usar somente `status/scanStatus`.
+
+
+### Callback do scanner — implementação preparada
+- [concluído no código] Endpoint HMAC-SHA256 com janela curta, limite de corpo, schema estrito e segredo fail-closed.
+- [concluído no código] Idempotência por ID único de evento e conferência do SHA-256 do arquivo antes de atualizar o estado.
+- [concluído no código] Histórico separado de resultados de scanner ligado à evidência.
+- [pendente] Configurar armazenamento privado no projeto Vercel correto e segredo do scanner.
+- [pendente] Contratar/configurar scanner real e executar testes de ponta a ponta com arquivos de teste inofensivos e amostras de segurança controladas.

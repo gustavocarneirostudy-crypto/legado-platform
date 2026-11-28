@@ -239,9 +239,23 @@ model Evidence {
   claim             BeneficiaryClaim         @relation(fields: [claimId], references: [id])
   uploader          User?                    @relation("EvidenceUploader", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
   reviewer          User?                    @relation("EvidenceReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  scanEvents        EvidenceScanEvent[]
   createdAt         DateTime                 @default(now())
   @@index([claimId, status])
   @@index([status, scanStatus])
+}
+
+model EvidenceScanEvent {
+  id              String           @id @default(cuid())
+  evidenceId      String
+  providerEventId String           @unique
+  scanner         String
+  result          EvidenceScanStatus
+  sha256          String
+  scannedAt       DateTime
+  receivedAt      DateTime         @default(now())
+  evidence        Evidence          @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+  @@index([evidenceId, receivedAt])
 }
 
 model Confirmation {

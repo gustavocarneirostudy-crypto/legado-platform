@@ -94,7 +94,7 @@ npm run db:seed
 - POST /api/compliance/evaluate — avaliação demonstrativa com versões vigentes das duas jurisdições.
 - POST /api/rescue/calculate — cálculo demonstrativo com tabela de penalidades versionada.
 - GET /api/audit — eventos relacionados à estrutura e verificação da cadeia.
-- GET /api/health — estado da aplicação e conexão com PostgreSQL.
+- GET /api/health — estado da aplicação e conexão com PostgreSQL.\n- POST /api/webhooks/evidence-scan — callback HMAC autenticado do scanner; permanece desabilitado até configurar EVIDENCE_SCANNER_WEBHOOK_SECRET e um fornecedor real.
 
 ## Segurança e limites
 

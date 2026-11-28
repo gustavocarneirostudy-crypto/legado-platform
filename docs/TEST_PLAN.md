@@ -81,3 +81,13 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Estados finais não podem receber segunda decisão.
 - Nenhuma URL pública/pré-assinada deve ser gravada em `storageRef), logs ou auditoria.
 - Sem provedor privado e scanner configurados, o sistema não recebe nem disponibiliza arquivos.
+
+
+## Callback do scanner
+- Rejeitar segredo ausente ou menor que 32 bytes.
+- Rejeitar corpo acima de 8 KiB e Content-Type diferente de JSON.
+- Validar HMAC-SHA256 do timestamp e corpo bruto, janela de cinco minutos e comparação em tempo constante.
+- Rejeitar payload inválido, resultado desconhecido, SHA-256 divergente e transição incompatível.
+- Garantir idempotência por providerEventId; reutilização do mesmo ID com dados diferentes deve retornar conflito.
+- Resultado CLEAN move apenas evidência em quarentena para revisão pendente; INFECTED rejeita; ERROR mantém quarentena.
+- O callback nunca define verified=true e não permite revisão humana nem transferência.

@@ -91,3 +91,13 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - Somente papel `ANALYST` pode revisar evidência limpa em `PENDING_REVIEW`. A aprovação não substitui análise jurídica nem comprova parentesco por si só.
 - O schema registra tipo, hash SHA-256, MIME type, tamanho, provedor, responsável pelo envio, revisor, horários e código de revisão. Não armazena nome original do arquivo.
 - Nenhum endpoint de upload ou visualização foi habilitado: o Object Storage do Neon não atende à região `aws-sa-east-1` e a conta Vercel conectada não concedeu acesso para configurar Blob privado.
+
+
+## Callback autenticado do scanner de evidências
+- O endpoint `POST /api/webhooks/evidence-scan` aceita somente JSON assinado por HMAC-SHA256 com segredo de pelo menos 32 bytes.
+- A assinatura cobre o timestamp Unix e o corpo bruto exato; a janela de relógio é de cinco minutos e a comparação usa `timingSafeEqual`.
+- O corpo tem limite de 8 KiB, schema estrito, identificador de evento único e hash SHA-256 do arquivo.
+- O callback bloqueia a linha da evidência em transação, confere o hash antes de alterar o estado e aplica somente transições permitidas.
+- Eventos repetidos são idempotentes; reutilização do mesmo ID com conteúdo diferente é rejeitada.
+- Cada resultado é registrado em `EvidenceScanEvent`. Essa tabela é histórico de aplicação, não armazenamento WORM nem prova independente de integridade.
+- Sem `EVIDENCE_SCANNER_WEBHOOK_SECRET`, o endpoint responde 503. Nenhum scanner externo está conectado e nenhum arquivo pode ser enviado nesta etapa.
