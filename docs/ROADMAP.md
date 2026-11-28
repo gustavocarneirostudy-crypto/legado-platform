@@ -18,12 +18,12 @@
 - CI com auditoria de dependências, typecheck, testes e build.
 
 ## Fase 2 — Portal do beneficiário e identidade
-- Seletor autenticado de contextos para contas que acumulam vínculos de titular, beneficiário e/ou testemunha; cada portal mantém suas próprias verificações.
+- [concluído] Seletor autenticado de contextos para contas que acumulam vínculos de titular, beneficiário e/ou testemunha; cada portal mantém suas próprias verificações.
 - Solicitação de contato seguro pelo beneficiário, limitada à reivindicação associada ao e-mail confirmado e registrada na auditoria.
-- Relacionar uma identidade autenticada a um ou mais registros de beneficiário.
+- [concluído no nível de e-mail confirmado] Associar uma conta autenticada a um ou mais registros de beneficiário, sem declarar identidade civil comprovada.
 - Fluxo de reivindicação sem revelar se um beneficiário existe para terceiros.
-- Prova de identidade e verificação de documentos por fornecedor especializado.
-- Upload privado com URLs assinadas, criptografia, retenção e varredura antimalware.
+- [pendente] Prova de identidade e verificação de documentos por fornecedor especializado.
+- [pendente] Upload privado com URLs assinadas, criptografia, retenção e varredura antimalware; depende de armazenamento privado compatível e configuração de segredos.
 - Prova de vínculo/parentesco e representação de menores.
 - Notificações transacionais por e-mail e canais alternativos.
 
@@ -58,3 +58,7 @@
 - Parecer jurídico para cada jurisdição real.
 - Política de retenção, backups, recuperação e resposta a incidentes.
 - Revisão independente de segurança e privacidade.
+
+
+### Limite da etapa de identidade
+A associação implementada nesta versão depende de sessão autenticada, e-mail confirmado e correspondência exata com o snapshot da designação. Ela não comprova identidade civil, parentesco, tutela ou direito sucessório. Nenhum arquivo é recebido ou armazenado nesta etapa.

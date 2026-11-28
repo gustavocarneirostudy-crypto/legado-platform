@@ -4,7 +4,7 @@
 
 > Projeto educacional do desafio D-6. Aurora e Boreal são jurisdições inteiramente fictícias. Nenhuma operação movimenta dinheiro ou representa aconselhamento jurídico.
 
-## Versão 0.3
+## Versão 0.4
 
 - Workspace real do titular, conectado ao PostgreSQL.
 - Dashboard sintético anterior preservado em /demo.
@@ -101,10 +101,11 @@ npm run db:seed
 - O e-mail verificado é usado para associar a conta da testemunha; isso não equivale a prova de identidade civil.
 - A comunicação da testemunha apenas cria um processo no estado REPORTED e reivindicações vinculadas. Não comprova óbito nem autoriza acesso a valores ou transferências.
 - O portal do beneficiário consulta apenas reivindicações abertas associadas ao e-mail autenticado e confirmado; não existe busca pública por nome, CPF ou patrimônio.
+- Associação explícita da conta do beneficiário ao registro por correspondência exata de e-mail confirmado, com auditoria e idempotência; isso não equivale à verificação de identidade civil.
 - A solicitação de contato do beneficiário apenas avança sua reivindicação de REPORTED para CONTACT_PENDING e gera auditoria; não envia documentos, não comprova identidade e não autoriza transferência.
 - A contestação só pode ser aberta durante uma janela válida e suspende a reivindicação contestada; não decide seu mérito.
 - O painel /review exige papel ANALYST e registra uma conclusão factual atribuída; a conclusão apenas encaminha para conformidade, sem aprovar direitos ou liberar ativos.
-- Ainda não há upload privado de documentos, KYC/IDV, biometria, assinatura qualificada ou notificação por e-mail. O fluxo de recebimento documental e verificação de identidade que habilita a janela de contestação ainda não foi integrado; o painel humano atende apenas contestações já abertas.
+- A associação da conta por e-mail está implementada, mas ainda não há upload privado de documentos, KYC/IDV, biometria, assinatura qualificada ou notificação transacional por e-mail. O fluxo de recebimento documental e verificação de identidade ainda depende de armazenamento privado e fornecedor especializado; o painel humano atende apenas contestações já abertas.
 - O dashboard /demo usa dados sintéticos e perfis ilustrativos.
 - Aurora e Boreal são regras fictícias; o motor não interpreta leis reais.
 - Não há transferência financeira real.

@@ -7,6 +7,7 @@ import { signOutAction } from "../auth/actions";
 import { getBeneficiaryClaimPresentation } from "@/lib/domain/beneficiary-portal";
 import { ClaimContactRequest } from "./ClaimContactRequest";
 import { ClaimChallengeForm } from "./ClaimChallengeForm";
+import { ClaimIdentityLink } from "./ClaimIdentityLink";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +72,7 @@ export default async function BeneficiaryPortalPage() {
     reportedAt: Date;
     structureName: string;
     structureJurisdiction: "AURORA" | "BOREAL";
+    accountLinkStatus: string | null;
   };
 
   const [claims, holderProfile] = await Promise.all([
@@ -81,6 +83,14 @@ export default async function BeneficiaryPortalPage() {
       bc."contestationDeadline" AS "contestationDeadline",
       b."fullName" AS "beneficiaryFullName",
       b.jurisdiction::text AS "beneficiaryJurisdiction",
+      (
+        SELECT bal.status::text
+        FROM "BeneficiaryAccountLink" bal
+        WHERE bal."userId" = ${user.id}
+          AND bal."beneficiaryId" = b.id
+          AND bal.status::text <> 'REVOKED'
+        LIMIT 1
+      ) AS "accountLinkStatus",
       sc.id AS "caseId",
       sc."reportedAt" AS "reportedAt",
       h."structureName" AS "structureName",
@@ -154,6 +164,7 @@ export default async function BeneficiaryPortalPage() {
                     <strong>Próxima etapa</strong>
                     <p>{presentation.nextStep}</p>
                   </div>
+                  <ClaimIdentityLink claimId={claim.id} initialStatus={claim.accountLinkStatus} />
                   <ClaimContactRequest claimId={claim.id} initialStatus={claim.status} />
                   <ClaimChallengeForm
                     claimId={claim.id}
@@ -168,7 +179,8 @@ export default async function BeneficiaryPortalPage() {
 
         <section className="beneficiary-portal-limits">
           <strong>O que ainda não está habilitado</strong>
-          <p>Este protótipo não recebe documentos, não realiza reconhecimento facial, não valida certidões, não emite parecer jurídico e não transfere ativos. A escolha entre portabilidade e resgate só poderá ser disponibilizada após as verificações documentais, jurídicas e humanas.</p>
+          <p>Este protótipo permite associar uma conta ao registro por e-mail confirmado, mas isso não comprova identidade civil, parentesco ou representação legal. Ainda não recebe arquivos nem valida documentos: o envio privado depende da integração de armazenamento seguro e de verificação especializada.</p>
+          <p>O protótipo não realiza reconhecimento facial, não valida certidões, não emite parecer jurídico e não transfere ativos. A escolha entre portabilidade e resgate só poderá ser disponibilizada após as verificações documentais, jurídicas e humanas.</p>
           <p>Beneficiários menores ou pessoas representadas precisam de procedimento próprio de comprovação do responsável legal; não crie uma conta em nome de outra pessoa para contornar essa etapa.</p>
         </section>
 

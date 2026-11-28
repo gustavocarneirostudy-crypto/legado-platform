@@ -65,3 +65,12 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - Uma comunicação registrada não prova o óbito, identidade, parentesco ou autorização de transferência.
 - Menores e pessoas representadas dependem de comprovação própria do representante legal e revisão humana; o protótipo não executa esse procedimento.
 - Não há upload documental, biometria, notificação real, escolha operacional ou movimentação de ativos no portal.
+
+
+## Associação da conta do beneficiário
+- A associação exige sessão autenticada, e-mail confirmado e correspondência exata entre o e-mail da conta e o e-mail do snapshot da designação usada pelo processo.
+- A operação bloqueia a reivindicação e o processo durante a transação, não associa reivindicações encerradas e é idempotente para a mesma conta e registro.
+- O vínculo registra apenas a associação da conta ao registro e a data de confirmação do e-mail. A auditoria guarda identificadores e o método de associação, sem copiar o endereço de e-mail.
+- O estado inicial é `EMAIL_CONFIRMED`; ele não significa identidade civil verificada, parentesco comprovado, representação legal ou reconhecimento de direito sucessório.
+- O portal continua consultando somente reivindicações abertas vinculadas ao e-mail confirmado. A associação não amplia o escopo de acesso a outros titulares ou processos.
+- Upload privado, validação documental, KYC/IDV e comprovação de parentesco permanecem desabilitados até integração com armazenamento privado e fornecedor especializado.

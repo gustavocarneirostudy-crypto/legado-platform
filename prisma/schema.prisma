@@ -40,6 +40,13 @@ enum ClaimStatus {
   CLOSED
 }
 
+enum BeneficiaryAccountLinkStatus {
+  EMAIL_CONFIRMED
+  IDENTITY_PENDING
+  IDENTITY_VERIFIED
+  REVOKED
+}
+
 enum EvidenceType {
   DEATH_CERTIFICATE
   IDENTITY_DOCUMENT
@@ -66,8 +73,9 @@ model User {
   name            String
   role            UserRole
   createdAt       DateTime            @default(now())
-  holder          Holder?
-  analystOpinions ComplianceOpinion[] @relation("OpinionAnalyst")
+  holder            Holder?
+  beneficiaryLinks  BeneficiaryAccountLink[]
+  analystOpinions   ComplianceOpinion[] @relation("OpinionAnalyst")
   auditEvents     AuditEvent[]        @relation("AuditActor")
 }
 
@@ -94,8 +102,26 @@ model Beneficiary {
   dateOfBirth  DateTime?
   allocations  BeneficiaryAllocation[]
   claims       BeneficiaryClaim[]
+  accountLinks BeneficiaryAccountLink[]
   createdAt    DateTime               @default(now())
   updatedAt    DateTime               @updatedAt
+}
+
+model BeneficiaryAccountLink {
+  id                 String                      @id @default(cuid())
+  userId             String
+  beneficiaryId      String
+  status             BeneficiaryAccountLinkStatus @default(EMAIL_CONFIRMED)
+  emailConfirmedAt   DateTime                    @default(now())
+  identityVerifiedAt DateTime?
+  revokedAt          DateTime?
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  user               User                        @relation(fields: [userId], references: [id])
+  beneficiary        Beneficiary                 @relation(fields: [beneficiaryId], references: [id])
+  @@unique([userId, beneficiaryId])
+  @@index([userId, status])
+  @@index([beneficiaryId, status])
 }
 
 model DesignationVersion {

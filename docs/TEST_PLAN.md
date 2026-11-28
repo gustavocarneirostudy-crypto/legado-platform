@@ -51,3 +51,13 @@
 
 ## Integração contínua
 O workflow GitHub Actions executa geração/validação do Prisma Client, auditoria de dependências, verificação TypeScript, testes unitários e build de produção.
+
+
+## Associação da conta do beneficiário
+- Conta autenticada com e-mail confirmado e correspondência exata com o snapshot pode associar o registro.
+- Comparação normaliza espaços e caixa do endereço de e-mail.
+- E-mail não confirmado, ausente ou divergente não cria associação.
+- Reivindicação encerrada ou processo encerrado não pode ser associado.
+- Repetir a associação é idempotente e não cria registros duplicados.
+- A associação gera auditoria sem incluir o endereço de e-mail no payload.
+- O estado `EMAIL_CONFIRMED` nunca é apresentado como identidade civil, parentesco ou direito sucessório verificado.

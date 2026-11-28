@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { appendAuditEvent } from "@/lib/audit/append-event";
 import { transitionClaim, type ClaimState } from "@/lib/domain/state-machine";
 import { isContestationOpen } from "@/lib/domain/contestation";
+import { canAssociateBeneficiaryAccount } from "@/lib/domain/beneficiary-account-link";
 
 type ActionResult = {
   ok: boolean;
@@ -245,5 +246,145 @@ export async function submitBeneficiaryChallengeAction(input: {
     };
   } catch {
     return { ok: false, message: "Não foi possível registrar a contestação agora. Tente novamente." };
+  }
+}
+
+
+export async function linkBeneficiaryAccountAction(claimId: string): Promise<ActionResult> {
+  const parsed = claimIdSchema.safeParse(claimId);
+  if (!parsed.success) {
+    return { ok: false, message: "Não foi possível validar esta solicitação." };
+  }
+
+  const { data: session } = await auth.getSession();
+  if (!session?.user) {
+    return { ok: false, message: "Entre na sua conta para continuar." };
+  }
+
+  const sessionUser = session.user as typeof session.user & { emailVerified?: boolean };
+  if (sessionUser.emailVerified !== true) {
+    return { ok: false, message: "Confirme seu e-mail antes de associar a conta." };
+  }
+
+  const user = await ensureAppUser(session.user);
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<Array<{
+        id: string;
+        beneficiaryId: string;
+        caseId: string;
+        claimStatus: string;
+        caseStatus: string;
+        designatedEmail: string | null;
+      }>>`SELECT
+        bc.id AS "id",
+        bc."beneficiaryId" AS "beneficiaryId",
+        sc.id AS "caseId",
+        bc.status::text AS "claimStatus",
+        sc.status AS "caseStatus",
+        LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) AS "designatedEmail"
+      FROM "BeneficiaryClaim" bc
+      INNER JOIN "SuccessionCase" sc ON sc.id = bc."caseId"
+      INNER JOIN "Beneficiary" b ON b.id = bc."beneficiaryId"
+      INNER JOIN "BeneficiaryAllocation" ba
+        ON ba."beneficiaryId" = b.id
+        AND ba."designationVersionId" = sc."designationVersionId"
+      WHERE bc.id = ${parsed.data}
+      FOR UPDATE OF bc, sc`;
+
+      const claim = rows[0];
+      if (!claim || !canAssociateBeneficiaryAccount({
+        accountEmail: user.email,
+        designatedEmail: claim.designatedEmail,
+        emailVerified: sessionUser.emailVerified === true,
+        claimStatus: claim.claimStatus,
+        caseStatus: claim.caseStatus,
+      })) {
+        return { kind: "NOT_FOUND" as const };
+      }
+
+      const existing = await tx.beneficiaryAccountLink.findUnique({
+        where: {
+          userId_beneficiaryId: {
+            userId: user.id,
+            beneficiaryId: claim.beneficiaryId,
+          },
+        },
+        select: { id: true, status: true },
+      });
+
+      if (existing && existing.status !== "REVOKED") {
+        return {
+          kind: "OK" as const,
+          status: existing.status,
+          alreadyLinked: true,
+        };
+      }
+
+      if (existing) {
+        await tx.beneficiaryAccountLink.update({
+          where: { id: existing.id },
+          data: {
+            status: "EMAIL_CONFIRMED",
+            emailConfirmedAt: new Date(),
+            identityVerifiedAt: null,
+            revokedAt: null,
+          },
+        });
+      } else {
+        await tx.beneficiaryAccountLink.create({
+          data: {
+            userId: user.id,
+            beneficiaryId: claim.beneficiaryId,
+            status: "EMAIL_CONFIRMED",
+          },
+        });
+      }
+
+      await appendAuditEvent(tx, {
+        actorId: user.id,
+        caseId: claim.caseId,
+        action: "BENEFICIARY_ACCOUNT_LINKED",
+        previousState: existing?.status ?? null,
+        newState: "EMAIL_CONFIRMED",
+        ruleVersion: "LEGADO-IDENTITY-LINK-1",
+        payload: {
+          claimId: claim.id,
+          beneficiaryId: claim.beneficiaryId,
+          associationMethod: "VERIFIED_EMAIL",
+          civilIdentityVerified: false,
+          relationshipVerified: false,
+        },
+      });
+
+      return {
+        kind: "OK" as const,
+        status: "EMAIL_CONFIRMED",
+        alreadyLinked: false,
+      };
+    });
+
+    if (result.kind === "NOT_FOUND") {
+      return {
+        ok: false,
+        message: "Não foi possível validar uma associação disponível para esta conta.",
+      };
+    }
+
+    revalidatePath("/beneficiary");
+    revalidatePath("/access");
+    return {
+      ok: true,
+      status: result.status,
+      message: result.alreadyLinked
+        ? "Sua conta já está associada a este registro por e-mail confirmado. A identidade civil e o parentesco continuam pendentes."
+        : "Conta associada por e-mail confirmado. Isso não comprova identidade civil, parentesco ou direito sucessório.",
+    };
+  } catch {
+    return {
+      ok: false,
+      message: "Não foi possível associar a conta agora. Tente novamente.",
+    };
   }
 }
