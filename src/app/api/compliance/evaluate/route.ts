@@ -22,7 +22,6 @@ const schema = z.object({
     confirmed: z.boolean(),
   })).max(100),
   contested: z.boolean(),
-  approvedCustodian: z.boolean(),
 }).strict();
 
 export async function POST(request: Request) {
@@ -64,13 +63,16 @@ export async function POST(request: Request) {
   const opinion = evaluateCompliance({
     ...parsed.data,
     analystApproved: false,
+    approvedCustodian: false,
   }, {
     structure: { version: structureVersion.version, rules: structureRules.data },
     beneficiary: { version: beneficiaryVersion.version, rules: beneficiaryRules.data },
   });
 
   return NextResponse.json({
-    disclaimer: "Parecer demonstrativo baseado exclusivamente em regras fictícias versionadas no banco de dados do LEGADO.",
+    disclaimer: "Simulação sem efeito jurídico. Documentos e confirmações informados pelo cliente não foram verificados e não podem aprovar uma transferência real.",
+    simulationOnly: true,
+    persisted: false,
     evaluatedAt: now.toISOString(),
     opinion,
   });
