@@ -52,22 +52,27 @@ export function BeneficiaryManager({
     ));
   }
 
+  function rebalanceEvenly(source: DraftBeneficiary[]) {
+    const count = source.length;
+    const base = Math.floor((100 / count) * 100) / 100;
+    const lastShare = Math.round((100 - base * (count - 1)) * 100) / 100;
+    return source.map((item, index) => ({
+      ...item,
+      percentage: String(index === count - 1 ? lastShare : base),
+    }));
+  }
+
   function addItem() {
     setItems((previous) => {
       if (previous.length >= 25) return previous;
-      const next = [...previous];
-      const currentTotal = next.reduce((sum, item) => sum + (Number(item.percentage) || 0), 0);
-      const half = Math.round((currentTotal / 2) * 100) / 100;
-      if (next.length === 1) next[0] = { ...next[0], percentage: String(half) };
-      return [...next, blankBeneficiary(defaultJurisdiction, String(half))];
+      return rebalanceEvenly([...previous, blankBeneficiary(defaultJurisdiction, "0")]);
     });
   }
 
   function removeItem(index: number) {
     setItems((previous) => {
       const next = previous.filter((_, itemIndex) => itemIndex !== index);
-      if (next.length === 1) next[0] = { ...next[0], percentage: "100" };
-      return next.length ? next : [blankBeneficiary(defaultJurisdiction)];
+      return next.length ? rebalanceEvenly(next) : [blankBeneficiary(defaultJurisdiction)];
     });
   }
 
@@ -134,6 +139,26 @@ export function BeneficiaryManager({
               </div>
             ))}
           </div>
+        </section>
+      )}
+
+      {designations.length > 1 && (
+        <section className="designation-history">
+          <div className="designation-current-head">
+            <div>
+              <span className="eyebrow">HISTÓRICO IMUTÁVEL</span>
+              <h2>Versões anteriores</h2>
+            </div>
+          </div>
+          {designations.filter((item) => item.version !== current?.version).map((item) => (
+            <div className="history-version" key={item.version}>
+              <div>
+                <strong>Versão {item.version}</strong>
+                <span>{new Date(item.createdAt).toLocaleDateString("pt-BR")} · {item.allocations.length} beneficiário(s)</span>
+              </div>
+              <b>{item.active ? "Ativa" : "Revogada"}</b>
+            </div>
+          ))}
         </section>
       )}
 
