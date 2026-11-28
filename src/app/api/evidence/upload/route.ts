@@ -22,6 +22,7 @@ import {
   type EvidenceContentType,
 } from "@/lib/domain/evidence-upload";
 import { isPrivateEvidenceStorageConfigured } from "@/lib/storage/vercel-blob";
+import { getClaimVerificationTypeForEvidence } from "@/lib/domain/claim-verification";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -247,6 +248,60 @@ async function onUploadCompleted(input: {
           sizeBytes: inspected.sizeBytes,
         },
       });
+
+      const verificationType = getClaimVerificationTypeForEvidence(payload.evidenceType);
+      if (verificationType) {
+        const existingCheck = await tx.claimVerification.findUnique({
+          where: {
+            claimId_type: {
+              claimId: claim.id,
+              type: verificationType,
+            },
+          },
+          select: {
+            id: true,
+            status: true,
+            evidenceIds: true,
+            reviewedAt: true,
+          },
+        });
+
+        if (
+          existingCheck &&
+          (
+            existingCheck.status !== "NOT_STARTED" ||
+            existingCheck.evidenceIds.length > 0 ||
+            existingCheck.reviewedAt !== null
+          )
+        ) {
+          await tx.claimVerification.update({
+            where: { id: existingCheck.id },
+            data: {
+              status: "NOT_STARTED",
+              reviewCode: null,
+              reviewedByUserId: null,
+              evidenceIds: [],
+              reviewedAt: null,
+            },
+          });
+
+          await appendAuditEvent(tx, {
+            actorId: payload.userId,
+            caseId: claim.caseId,
+            action: "CLAIM_DOCUMENT_PRECHECK_RESET_BY_NEW_EVIDENCE",
+            previousState: existingCheck.status,
+            newState: "NOT_STARTED",
+            ruleVersion: "LEGADO-CLAIM-PRECHECK-1",
+            payload: {
+              claimId: claim.id,
+              verificationId: existingCheck.id,
+              verificationType,
+              newEvidenceId: evidence.id,
+              effect: "PREVIOUS_PRECHECK_INVALIDATED",
+            },
+          });
+        }
+      }
 
       return { kind: "CREATED" as const };
     });

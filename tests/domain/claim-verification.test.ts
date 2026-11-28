@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canMarkReadyForSpecialist,
   getClaimVerificationReviewCode,
+  getClaimVerificationTypeForEvidence,
   getRequiredEvidenceType,
   isClaimVerificationClaimStatusAllowed,
 } from "@/lib/domain/claim-verification";
@@ -42,5 +43,15 @@ describe("claim document precheck", () => {
     expect(isClaimVerificationClaimStatusAllowed("SUSPENDED")).toBe(false);
     expect(isClaimVerificationClaimStatusAllowed("APPROVED")).toBe(false);
     expect(isClaimVerificationClaimStatusAllowed("CLOSED")).toBe(false);
+  });
+});
+
+describe("evidence-to-precheck invalidation mapping", () => {
+  it("maps only the three specialist evidence categories", () => {
+    expect(getClaimVerificationTypeForEvidence("IDENTITY_DOCUMENT")).toBe("CIVIL_IDENTITY");
+    expect(getClaimVerificationTypeForEvidence("RELATIONSHIP_PROOF")).toBe("FAMILY_RELATIONSHIP");
+    expect(getClaimVerificationTypeForEvidence("GUARDIAN_PROOF")).toBe("LEGAL_REPRESENTATION");
+    expect(getClaimVerificationTypeForEvidence("DEATH_CERTIFICATE")).toBeNull();
+    expect(getClaimVerificationTypeForEvidence("OTHER")).toBeNull();
   });
 });

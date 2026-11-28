@@ -89,3 +89,12 @@ export function getClaimVerificationStatusLabel(status: string): string {
   return CLAIM_VERIFICATION_STATUS_LABELS[status as ClaimVerificationStatus] ??
     CLAIM_VERIFICATION_STATUS_LABELS.NOT_STARTED;
 }
+
+export function getClaimVerificationTypeForEvidence(
+  evidenceType: string,
+): ClaimVerificationType | null {
+  if (evidenceType === "IDENTITY_DOCUMENT") return "CIVIL_IDENTITY";
+  if (evidenceType === "RELATIONSHIP_PROOF") return "FAMILY_RELATIONSHIP";
+  if (evidenceType === "GUARDIAN_PROOF") return "LEGAL_REPRESENTATION";
+  return null;
+}

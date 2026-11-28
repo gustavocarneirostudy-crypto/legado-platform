@@ -37,9 +37,7 @@ export function ClaimVerificationActions({
       const defaultOutcome = existing === "READY_FOR_SPECIALIST" ||
         existing === "NEEDS_DOCUMENTS" || existing === "BLOCKED"
         ? existing
-        : availableEvidenceTypes.includes(getRequiredEvidenceType(type))
-          ? "READY_FOR_SPECIALIST"
-          : "NEEDS_DOCUMENTS";
+        : "NEEDS_DOCUMENTS";
       return [type, defaultOutcome];
     })) as Record<ClaimVerificationType, ClaimVerificationOutcome>;
   });
