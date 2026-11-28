@@ -74,3 +74,10 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - O estado inicial é `EMAIL_CONFIRMED`; ele não significa identidade civil verificada, parentesco comprovado, representação legal ou reconhecimento de direito sucessório.
 - O portal continua consultando somente reivindicações abertas vinculadas ao e-mail confirmado. A associação não amplia o escopo de acesso a outros titulares ou processos.
 - Upload privado, validação documental, KYC/IDV e comprovação de parentesco permanecem desabilitados até integração com armazenamento privado e fornecedor especializado.
+
+
+## Controle efetivo do vínculo do beneficiário
+- A conta precisa possuir um vínculo ativo em `BeneficiaryAccountLink` antes de consultar detalhes do processo, solicitar contato ou registrar contestação.
+- A correspondência de e-mail confirmado é usada apenas para permitir a criação inicial do vínculo; depois disso, as ações do portal exigem o vínculo persistido e não revogado.
+- Um vínculo com estado `REVOKED` é terminal para autoatendimento. O próprio usuário não pode reativá-lo; a revisão exige canal oficial e ação administrativa controlada.
+- A página pode informar que existe uma comunicação associada ao e-mail, mas oculta os detalhes do processo até a associação ser concluída.

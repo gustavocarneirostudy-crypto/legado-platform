@@ -62,3 +62,7 @@
 
 ### Limite da etapa de identidade
 A associação implementada nesta versão depende de sessão autenticada, e-mail confirmado e correspondência exata com o snapshot da designação. Ela não comprova identidade civil, parentesco, tutela ou direito sucessório. Nenhum arquivo é recebido ou armazenado nesta etapa.
+
+
+### Infraestrutura documental — bloqueio identificado
+O Object Storage do projeto Neon não está disponível na região atual `aws-sa-east-1`. O recebimento de documentos permanece desabilitado até provisionar um armazenamento privado compatível, configurar segredos no ambiente correto e integrar varredura antimalware. Vercel Blob privado em `gru1` é uma alternativa a avaliar; nenhum bucket foi criado nesta etapa.

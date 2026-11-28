@@ -54,6 +54,10 @@ export async function startBeneficiaryContactAction(claimId: string): Promise<Ac
       INNER JOIN "BeneficiaryAllocation" ba
         ON ba."beneficiaryId" = b.id
         AND ba."designationVersionId" = sc."designationVersionId"
+      INNER JOIN "BeneficiaryAccountLink" bal
+        ON bal."beneficiaryId" = b.id
+        AND bal."userId" = ${user.id}
+        AND bal.status::text <> 'REVOKED'
       WHERE bc.id = ${parsed.data}
         AND LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = ${user.email}
       FOR UPDATE OF bc, sc`;
@@ -165,6 +169,10 @@ export async function submitBeneficiaryChallengeAction(input: {
       INNER JOIN "BeneficiaryAllocation" ba
         ON ba."beneficiaryId" = b.id
         AND ba."designationVersionId" = sc."designationVersionId"
+      INNER JOIN "BeneficiaryAccountLink" bal
+        ON bal."beneficiaryId" = b.id
+        AND bal."userId" = ${user.id}
+        AND bal.status::text <> 'REVOKED'
       WHERE bc.id = ${parsed.data.claimId}
         AND LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = ${user.email}
       FOR UPDATE OF bc, sc`;
@@ -314,7 +322,11 @@ export async function linkBeneficiaryAccountAction(claimId: string): Promise<Act
         select: { id: true, status: true },
       });
 
-      if (existing && existing.status !== "REVOKED") {
+      if (existing?.status === "REVOKED") {
+        return { kind: "REVOKED" as const };
+      }
+
+      if (existing) {
         return {
           kind: "OK" as const,
           status: existing.status,
@@ -322,25 +334,13 @@ export async function linkBeneficiaryAccountAction(claimId: string): Promise<Act
         };
       }
 
-      if (existing) {
-        await tx.beneficiaryAccountLink.update({
-          where: { id: existing.id },
-          data: {
-            status: "EMAIL_CONFIRMED",
-            emailConfirmedAt: new Date(),
-            identityVerifiedAt: null,
-            revokedAt: null,
-          },
-        });
-      } else {
-        await tx.beneficiaryAccountLink.create({
-          data: {
-            userId: user.id,
-            beneficiaryId: claim.beneficiaryId,
-            status: "EMAIL_CONFIRMED",
-          },
-        });
-      }
+      await tx.beneficiaryAccountLink.create({
+        data: {
+          userId: user.id,
+          beneficiaryId: claim.beneficiaryId,
+          status: "EMAIL_CONFIRMED",
+        },
+      });
 
       await appendAuditEvent(tx, {
         actorId: user.id,
@@ -369,6 +369,12 @@ export async function linkBeneficiaryAccountAction(claimId: string): Promise<Act
       return {
         ok: false,
         message: "Não foi possível validar uma associação disponível para esta conta.",
+      };
+    }
+    if (result.kind === "REVOKED") {
+      return {
+        ok: false,
+        message: "Este vínculo foi revogado e não pode ser reativado automaticamente. Solicite uma revisão por um canal oficial.",
       };
     }
 

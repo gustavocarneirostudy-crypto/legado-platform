@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { linkBeneficiaryAccountAction } from "./actions";
 
 type Props = {
@@ -19,6 +20,7 @@ function describeStatus(status: string) {
 }
 
 export function ClaimIdentityLink({ claimId, initialStatus }: Props) {
+  const router = useRouter();
   const [status, setStatus] = useState(initialStatus);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
@@ -29,7 +31,10 @@ export function ClaimIdentityLink({ claimId, initialStatus }: Props) {
     try {
       const result = await linkBeneficiaryAccountAction(claimId);
       setMessage(result.message);
-      if (result.ok && result.status) setStatus(result.status);
+      if (result.ok && result.status) {
+        setStatus(result.status);
+        router.refresh();
+      }
     } catch {
       setMessage("Não foi possível associar a conta agora. Tente novamente.");
     } finally {
@@ -40,7 +45,11 @@ export function ClaimIdentityLink({ claimId, initialStatus }: Props) {
   return (
     <div className="beneficiary-contact-action">
       <strong>Associação da conta</strong>
-      {status && status !== "REVOKED" ? (
+      {status === "REVOKED" ? (
+        <p className="beneficiary-contact-message" role="status">
+          Este vínculo foi revogado e não pode ser reativado pelo portal. Solicite uma revisão por um canal oficial.
+        </p>
+      ) : status ? (
         <p className="beneficiary-contact-confirmed">{describeStatus(status)}</p>
       ) : (
         <>

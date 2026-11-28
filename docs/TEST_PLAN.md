@@ -61,3 +61,11 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Repetir a associação é idempotente e não cria registros duplicados.
 - A associação gera auditoria sem incluir o endereço de e-mail no payload.
 - O estado `EMAIL_CONFIRMED` nunca é apresentado como identidade civil, parentesco ou direito sucessório verificado.
+
+
+## Controle de acesso por vínculo do beneficiário
+- Antes da associação, a página não exibe detalhes do processo nem habilita contato ou contestação.
+- Após associação ativa, os detalhes e ações permitidas ficam disponíveis.
+- A API de contato e a API de contestação rejeitam chamadas sem vínculo ativo, mesmo quando a sessão possui e-mail confirmado.
+- Um vínculo revogado permanece revogado; a ação de autoatendimento não o reativa nem limpa a data de revogação.
+- O portal informa que a reativação de vínculo revogado depende de revisão por canal oficial.

@@ -5,6 +5,7 @@ import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 import { signOutAction } from "../auth/actions";
 import { getBeneficiaryClaimPresentation } from "@/lib/domain/beneficiary-portal";
+import { isBeneficiaryAccountLinkActive } from "@/lib/domain/beneficiary-account-link";
 import { ClaimContactRequest } from "./ClaimContactRequest";
 import { ClaimChallengeForm } from "./ClaimChallengeForm";
 import { ClaimIdentityLink } from "./ClaimIdentityLink";
@@ -88,7 +89,6 @@ export default async function BeneficiaryPortalPage() {
         FROM "BeneficiaryAccountLink" bal
         WHERE bal."userId" = ${user.id}
           AND bal."beneficiaryId" = b.id
-          AND bal.status::text <> 'REVOKED'
         LIMIT 1
       ) AS "accountLinkStatus",
       sc.id AS "caseId",
@@ -138,39 +138,52 @@ export default async function BeneficiaryPortalPage() {
             </div>
             {claims.map((claim) => {
               const presentation = getBeneficiaryClaimPresentation(claim.status);
+              const accountLinked = isBeneficiaryAccountLinkActive(claim.accountLinkStatus);
               return (
                 <article className="beneficiary-claim-card" key={claim.id}>
-                  <div className="beneficiary-claim-head">
-                    <div>
-                      <span className="eyebrow">PROCESSO {claim.caseId.slice(0, 8).toUpperCase()}</span>
-                      <h2>{claim.structureName}</h2>
-                      <p>{claim.structureJurisdiction} · Participação registrada: {claim.percentage.toString()}%</p>
-                    </div>
-                    <span className="beneficiary-claim-status">{presentation.label}</span>
-                  </div>
-                  <div className="beneficiary-claim-meta">
-                    <span>Comunicação registrada</span>
-                    <strong>{claim.reportedAt.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
-                    <span>Sua jurisdição cadastrada</span>
-                    <strong>{claim.beneficiaryJurisdiction}</strong>
-                    {claim.contestationDeadline && (
-                      <>
-                        <span>Prazo de contestação</span>
-                        <strong>{claim.contestationDeadline.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
-                      </>
-                    )}
-                  </div>
-                  <div className="beneficiary-next-step">
-                    <strong>Próxima etapa</strong>
-                    <p>{presentation.nextStep}</p>
-                  </div>
-                  <ClaimIdentityLink claimId={claim.id} initialStatus={claim.accountLinkStatus} />
-                  <ClaimContactRequest claimId={claim.id} initialStatus={claim.status} />
-                  <ClaimChallengeForm
-                    claimId={claim.id}
-                    initialStatus={claim.status}
-                    deadline={claim.contestationDeadline?.toISOString() ?? null}
-                  />
+                  {accountLinked ? (
+                    <>
+                      <div className="beneficiary-claim-head">
+                        <div>
+                          <span className="eyebrow">PROCESSO {claim.caseId.slice(0, 8).toUpperCase()}</span>
+                          <h2>{claim.structureName}</h2>
+                          <p>{claim.structureJurisdiction} · Participação registrada: {claim.percentage.toString()}%</p>
+                        </div>
+                        <span className="beneficiary-claim-status">{presentation.label}</span>
+                      </div>
+                      <div className="beneficiary-claim-meta">
+                        <span>Comunicação registrada</span>
+                        <strong>{claim.reportedAt.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
+                        <span>Sua jurisdição cadastrada</span>
+                        <strong>{claim.beneficiaryJurisdiction}</strong>
+                        {claim.contestationDeadline && (
+                          <>
+                            <span>Prazo de contestação</span>
+                            <strong>{claim.contestationDeadline.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
+                          </>
+                        )}
+                      </div>
+                      <div className="beneficiary-next-step">
+                        <strong>Próxima etapa</strong>
+                        <p>{presentation.nextStep}</p>
+                      </div>
+                      <ClaimIdentityLink claimId={claim.id} initialStatus={claim.accountLinkStatus} />
+                      <ClaimContactRequest claimId={claim.id} initialStatus={claim.status} />
+                      <ClaimChallengeForm
+                        claimId={claim.id}
+                        initialStatus={claim.status}
+                        deadline={claim.contestationDeadline?.toISOString() ?? null}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <div className="beneficiary-next-step">
+                        <strong>Associação necessária</strong>
+                        <p>Uma comunicação está vinculada ao e-mail confirmado da sua conta. Para proteger os detalhes do processo e habilitar as próximas ações, associe sua conta ao registro.</p>
+                      </div>
+                      <ClaimIdentityLink claimId={claim.id} initialStatus={claim.accountLinkStatus} />
+                    </>
+                  )}
                 </article>
               );
             })}
