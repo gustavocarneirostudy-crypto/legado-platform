@@ -229,6 +229,9 @@ model Evidence {
   status            EvidenceStatus           @default(QUARANTINED)
   scanStatus        EvidenceScanStatus       @default(PENDING)
   scanCompletedAt   DateTime?
+  scanLeaseId       String?
+  scanLeaseUntil    DateTime?
+  scanAttempts      Int                     @default(0)
   uploadedByUserId  String?
   reviewedByUserId  String?
   reviewedAt        DateTime?
@@ -243,12 +246,14 @@ model Evidence {
   createdAt         DateTime                 @default(now())
   @@index([claimId, status])
   @@index([status, scanStatus])
+  @@index([status, scanStatus, scanLeaseUntil])
 }
 
 model EvidenceScanEvent {
   id              String           @id @default(cuid())
   evidenceId      String
   providerEventId String           @unique
+  leaseId         String
   scanner         String
   result          EvidenceScanStatus
   sha256          String

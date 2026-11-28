@@ -2,6 +2,7 @@ CREATE TABLE "EvidenceScanEvent" (
   "id" TEXT NOT NULL,
   "evidenceId" TEXT NOT NULL,
   "providerEventId" TEXT NOT NULL,
+  "leaseId" TEXT NOT NULL,
   "scanner" TEXT NOT NULL,
   "result" "EvidenceScanStatus" NOT NULL,
   "sha256" TEXT NOT NULL,

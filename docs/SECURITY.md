@@ -83,24 +83,25 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - A página pode informar que existe uma comunicação associada ao e-mail, mas oculta os detalhes do processo até a associação ser concluída.
 
 
-## Ciclo técnico de evidências — preparado, upload ainda desabilitado
+## Ciclo técnico de evidências — código implementado, configuração externa pendente
 - O estado autoritativo da evidência é `Evidence.status`; o campo legado `verified` não deve ser usado para autorização ou decisão.
 - Cada objeto deve ser referenciado por uma chave opaca privada em `storageRef`; URLs públicas ou pré-assinadas nunca são persistidas no banco ou na auditoria.
 - Uma evidência começa em quarentena. Somente um resultado de varredura antimalware limpo pode movê-la para revisão humana.
 - Falha do scanner mantém o arquivo em quarentena; arquivo infectado é rejeitado e nunca chega à fila humana.
 - Somente papel `ANALYST` pode revisar evidência limpa em `PENDING_REVIEW`. A aprovação não substitui análise jurídica nem comprova parentesco por si só.
 - O schema registra tipo, hash SHA-256, MIME type, tamanho, provedor, responsável pelo envio, revisor, horários e código de revisão. Não armazena nome original do arquivo.
-- Nenhum endpoint de upload ou visualização foi habilitado: o Object Storage do Neon não atende à região `aws-sa-east-1` e a conta Vercel conectada não concedeu acesso para configurar Blob privado.
+- Os endpoints de upload e visualização existem, mas falham fechado enquanto o Blob privado não estiver conectado ao projeto correto e `EVIDENCE_BLOB_ACCESS_MODE=private` não estiver definido. O Object Storage do Neon não atende à região `aws-sa-east-1` e a conta Vercel conectada não lista o projeto LEGADO.
 
 
 ## Callback autenticado do scanner de evidências
 - O endpoint `POST /api/webhooks/evidence-scan` aceita somente JSON assinado por HMAC-SHA256 com segredo de pelo menos 32 bytes.
 - A assinatura cobre o timestamp Unix e o corpo bruto exato; a janela de relógio é de cinco minutos e a comparação usa `timingSafeEqual`.
-- O corpo tem limite de 8 KiB, schema estrito, identificador de evento único e hash SHA-256 do arquivo.
-- O callback bloqueia a linha da evidência em transação, confere o hash antes de alterar o estado e aplica somente transições permitidas.
+- O corpo tem limite de 8 KiB, schema estrito, identificador de evento único, lease atual e hash SHA-256 do arquivo.
+- O scanner reserva um arquivo por `POST /api/internal/evidence-scan/lease`, autenticado pelo mesmo HMAC; recebe uma URL GET privada válida por dois minutos e um lease válido por cinco minutos.
+- O callback precisa apresentar o lease atual; callbacks atrasados ou de um worker cujo lease foi substituído são rejeitados. Há limite de cinco tentativas automáticas.
 - Eventos repetidos são idempotentes; reutilização do mesmo ID com conteúdo diferente é rejeitada.
 - Cada resultado é registrado em `EvidenceScanEvent`. Essa tabela é histórico de aplicação, não armazenamento WORM nem prova independente de integridade.
-- Sem `EVIDENCE_SCANNER_WEBHOOK_SECRET`, o endpoint responde 503. Nenhum scanner externo está conectado e nenhum arquivo pode ser enviado nesta etapa.
+- Sem `EVIDENCE_SCANNER_WEBHOOK_SECRET`, o endpoint de reserva e o callback respondem 503. Nenhum scanner externo está conectado; por isso, arquivos enviados, quando a infraestrutura for configurada, permanecerão em quarentena até a integração do worker.
 
 
 ## Upload e revisão de evidências — implementação de código

@@ -98,7 +98,8 @@ npm run db:seed
 - GET /api/health — estado da aplicação e conexão com PostgreSQL.
 - POST /api/evidence/upload — upload presigned privado, condicionado à configuração do Blob privado.
 - GET /api/evidence/:evidenceId/content — visualização protegida para analistas de evidências limpas em revisão.
-- POST /api/webhooks/evidence-scan — callback HMAC autenticado do scanner; permanece desabilitado até configurar EVIDENCE_SCANNER_WEBHOOK_SECRET e um fornecedor real.
+- POST /api/internal/evidence-scan/lease — reserva HMAC autenticada e URL GET privada de curta duração para o worker antimalware.
+- POST /api/webhooks/evidence-scan — callback HMAC autenticado com lease e hash SHA-256 do arquivo.
 
 ## Segurança e limites
 

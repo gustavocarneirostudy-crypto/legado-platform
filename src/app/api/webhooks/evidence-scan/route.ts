@@ -12,6 +12,7 @@ const MAX_BODY_BYTES = 8 * 1024;
 const payloadSchema = z.object({
   eventId: z.string().uuid(),
   evidenceId: z.string().trim().min(1).max(64),
+  leaseId: z.string().uuid(),
   scanner: z.string().regex(/^[a-zA-Z0-9._-]{1,80}$/),
   result: z.enum(["CLEAN", "INFECTED", "ERROR"]),
   sha256: z.string().regex(/^[a-f0-9]{64}$/i),
@@ -50,6 +51,7 @@ async function readBodyWithLimit(request: Request): Promise<string | null> {
 function sameEvent(
   existing: {
     evidenceId: string;
+    leaseId: string;
     scanner: string;
     result: string;
     sha256: string;
@@ -58,6 +60,7 @@ function sameEvent(
   payload: ScannerPayload,
 ): boolean {
   return existing.evidenceId === payload.evidenceId &&
+    existing.leaseId === payload.leaseId &&
     existing.scanner === payload.scanner &&
     existing.result === payload.result &&
     existing.sha256.toLowerCase() === payload.sha256.toLowerCase() &&
@@ -114,6 +117,7 @@ export async function POST(request: Request) {
         where: { providerEventId: payload.eventId },
         select: {
           evidenceId: true,
+          leaseId: true,
           scanner: true,
           result: true,
           sha256: true,
@@ -127,22 +131,29 @@ export async function POST(request: Request) {
           : { kind: "EVENT_ID_REUSED" as const };
       }
 
-      const rows = await tx.$queryRaw<Array<{
+      const rows = await tx.$queryRawUnsafe<Array<{
         id: string;
         sha256: string;
         status: string;
         scanStatus: string;
-      }>>`SELECT
-        id,
-        sha256,
-        status::text AS status,
-        "scanStatus"::text AS "scanStatus"
-      FROM "Evidence"
-      WHERE id = ${payload.evidenceId}
-      FOR UPDATE`;
+        scanLeaseId: string | null;
+        scanLeaseUntil: Date | null;
+      }>>(
+        'SELECT id, sha256, status::text AS status, "scanStatus"::text AS "scanStatus", ' +
+        '"scanLeaseId", "scanLeaseUntil" ' +
+        'FROM "Evidence" WHERE id = $1 FOR UPDATE',
+        payload.evidenceId,
+      );
 
       const evidence = rows[0];
       if (!evidence) return { kind: "NOT_FOUND" as const };
+      if (
+        evidence.scanLeaseId !== payload.leaseId ||
+        !evidence.scanLeaseUntil ||
+        evidence.scanLeaseUntil.getTime() < now
+      ) {
+        return { kind: "LEASE_INVALID" as const };
+      }
       if (evidence.sha256.toLowerCase() !== payload.sha256.toLowerCase()) {
         return { kind: "HASH_MISMATCH" as const };
       }
@@ -167,6 +178,7 @@ export async function POST(request: Request) {
         data: {
           evidenceId: evidence.id,
           providerEventId: payload.eventId,
+          leaseId: payload.leaseId,
           scanner: payload.scanner,
           result: payload.result,
           sha256: payload.sha256.toLowerCase(),
@@ -180,6 +192,8 @@ export async function POST(request: Request) {
           status: next.status,
           scanStatus: next.scanStatus,
           scanCompletedAt: payload.result === "ERROR" ? null : scannedAt,
+          scanLeaseId: null,
+          scanLeaseUntil: null,
           verified: false,
           verifiedAt: null,
         },
@@ -193,6 +207,9 @@ export async function POST(request: Request) {
     }
     if (result.kind === "HASH_MISMATCH") {
       return NextResponse.json({ error: "O hash do arquivo não corresponde ao registro." }, { status: 409 });
+    }
+    if (result.kind === "LEASE_INVALID") {
+      return NextResponse.json({ error: "A reserva de varredura expirou ou foi substituída." }, { status: 409 });
     }
     if (result.kind === "STATE_CONFLICT" || result.kind === "EVENT_ID_REUSED") {
       return NextResponse.json({ error: "Evento incompatível com o estado atual da evidência." }, { status: 409 });
@@ -212,6 +229,7 @@ export async function POST(request: Request) {
         where: { providerEventId: payload.eventId },
         select: {
           evidenceId: true,
+          leaseId: true,
           scanner: true,
           result: true,
           sha256: true,

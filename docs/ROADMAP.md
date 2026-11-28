@@ -61,7 +61,7 @@
 
 
 ### Limite da etapa de identidade
-A associação implementada nesta versão depende de sessão autenticada, e-mail confirmado e correspondência exata com o snapshot da designação. Ela não comprova identidade civil, parentesco, tutela ou direito sucessório. Nenhum arquivo é recebido ou armazenado nesta etapa.
+A associação implementada nesta versão depende de sessão autenticada, e-mail confirmado e correspondência exata com o snapshot da designação. Ela não comprova identidade civil, parentesco, tutela ou direito sucessório. O upload privado e a fila de revisão documental estão implementados no código, mas permanecem bloqueados até configurar o Blob privado e conectar um scanner real.
 
 
 ### Infraestrutura documental — integração de código preparada
@@ -77,7 +77,9 @@ O Object Storage do projeto Neon não está disponível na região atual `aws-sa
 - [concluído no código] Visualização protegida para ANALYST apenas quando o documento estiver em PENDING_REVIEW/CLEAN; acesso gera auditoria.
 - [concluído no código] Painel documental com ações transacionais de aprovação/rejeição e códigos fechados de revisão.
 - [pendente] Criar Blob privado no projeto Vercel LEGADO correto e conectar variáveis OIDC/BLOB_WEBHOOK_PUBLIC_KEY.
-- [pendente] Conectar scanner antimalware real; sem ele os arquivos permanecem em quarentena e não entram na fila humana.
+- [concluído no código] Endpoint interno HMAC para reservar um arquivo em quarentena e entregar URL GET privada de curta duração ao scanner.
+- [concluído no código] Lease de cinco minutos com identificador único, expiração, até cinco tentativas e rejeição de callbacks atrasados ou de leases substituídos.
+- [pendente] Conectar scanner antimalware real ao endpoint de reserva e ao callback HMAC; sem scanner, os arquivos permanecem em quarentena.
 - [pendente] Migração de dados legados de evidências, se houver registros criados fora do fluxo novo.
 
 A tabela Evidence estava vazia no banco principal quando esta etapa foi iniciada. O schema continua mantendo os campos legados `verified/verifiedAt` por compatibilidade, mas os novos fluxos devem usar somente `status/scanStatus`.
@@ -85,7 +87,7 @@ A tabela Evidence estava vazia no banco principal quando esta etapa foi iniciada
 
 ### Callback do scanner — implementação preparada
 - [concluído no código] Endpoint HMAC-SHA256 com janela curta, limite de corpo, schema estrito e segredo fail-closed.
-- [concluído no código] Idempotência por ID único de evento e conferência do SHA-256 do arquivo antes de atualizar o estado.
+- [concluído no código] Idempotência por ID único de evento, lease vigente e conferência do SHA-256 do arquivo antes de atualizar o estado.
 - [concluído no código] Histórico separado de resultados de scanner ligado à evidência.
 - [pendente] Configurar armazenamento privado no projeto Vercel correto e segredo do scanner.
 - [pendente] Contratar/configurar scanner real e executar testes de ponta a ponta com arquivos de teste inofensivos e amostras de segurança controladas.
