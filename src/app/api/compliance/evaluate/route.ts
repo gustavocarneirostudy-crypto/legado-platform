@@ -22,9 +22,8 @@ const schema = z.object({
     confirmed: z.boolean(),
   })).max(100),
   contested: z.boolean(),
-  analystApproved: z.boolean(),
   approvedCustodian: z.boolean(),
-});
+}).strict();
 
 export async function POST(request: Request) {
   const user = await requireAppUser();
@@ -61,7 +60,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A configuração de regras vigente é inválida e precisa ser revisada." }, { status: 503 });
   }
 
-  const opinion = evaluateCompliance(parsed.data, {
+  // No analyst authorization workflow is available yet. A caller cannot self-approve.
+  const opinion = evaluateCompliance({
+    ...parsed.data,
+    analystApproved: false,
+  }, {
     structure: { version: structureVersion.version, rules: structureRules.data },
     beneficiary: { version: beneficiaryVersion.version, rules: beneficiaryRules.data },
   });
