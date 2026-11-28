@@ -171,6 +171,12 @@ export default async function HomePage() {
                 <span><strong>Processos sucessórios</strong><small>Acompanhar comunicações e etapas</small></span>
                 <b>→</b>
               </Link>
+              {user.role === "ANALYST" && (
+                <Link href="/review">
+                  <span><strong>Revisão humana</strong><small>Analisar contestações atribuídas a analistas</small></span>
+                  <b>→</b>
+                </Link>
+              )}
               <Link href="/jurisdictions">
                 <span><strong>Regras de jurisdição</strong><small>Consultar versões e requisitos aplicáveis</small></span>
                 <b>→</b>
