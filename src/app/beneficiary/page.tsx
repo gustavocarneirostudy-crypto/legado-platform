@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClaimStatus } from "@prisma/client";
+import type { ClaimStatus } from "@prisma/client";
 import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
@@ -58,35 +58,42 @@ export default async function BeneficiaryPortalPage() {
   }
 
   const user = await ensureAppUser(session.user);
+  type PortalClaimRow = {
+    id: string;
+    percentage: string;
+    status: ClaimStatus;
+    contestationDeadline: Date | null;
+    beneficiaryFullName: string;
+    beneficiaryJurisdiction: "AURORA" | "BOREAL";
+    caseId: string;
+    reportedAt: Date;
+    structureName: string;
+    structureJurisdiction: "AURORA" | "BOREAL";
+  };
+
   const [claims, holderProfile] = await Promise.all([
-    prisma.beneficiaryClaim.findMany({
-      where: {
-        beneficiary: { email: user.email },
-        status: { not: ClaimStatus.CLOSED },
-        case: { status: { not: "CLOSED" } },
-      },
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        percentage: true,
-        status: true,
-        contestationDeadline: true,
-        createdAt: true,
-        beneficiary: {
-          select: { fullName: true, jurisdiction: true },
-        },
-        case: {
-          select: {
-            id: true,
-            status: true,
-            reportedAt: true,
-            holder: {
-              select: { structureName: true, jurisdiction: true },
-            },
-          },
-        },
-      },
-    }),
+    prisma.$queryRaw<PortalClaimRow>`SELECT
+      bc.id AS "id",
+      bc.percentage::text AS "percentage",
+      bc.status::text AS "status",
+      bc."contestationDeadline" AS "contestationDeadline",
+      b."fullName" AS "beneficiaryFullName",
+      b.jurisdiction::text AS "beneficiaryJurisdiction",
+      sc.id AS "caseId",
+      sc."reportedAt" AS "reportedAt",
+      h."structureName" AS "structureName",
+      h.jurisdiction::text AS "structureJurisdiction"
+    FROM "BeneficiaryClaim" bc
+    INNER JOIN "SuccessionCase" sc ON sc.id = bc."caseId"
+    INNER JOIN "Holder" h ON h.id = sc."holderId"
+    INNER JOIN "Beneficiary" b ON b.id = bc."beneficiaryId"
+    INNER JOIN "BeneficiaryAllocation" ba
+      ON ba."beneficiaryId" = b.id
+      AND ba."designationVersionId" = sc."designationVersionId"
+    WHERE LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = ${user.email}
+      AND bc.status::text <> 'CLOSED'
+      AND sc.status <> 'CLOSED'
+    ORDER BY bc."createdAt" DESC`,
     prisma.holder.findUnique({
       where: { userId: user.id },
       select: { id: true },
@@ -123,17 +130,17 @@ export default async function BeneficiaryPortalPage() {
                 <article className="beneficiary-claim-card" key={claim.id}>
                   <div className="beneficiary-claim-head">
                     <div>
-                      <span className="eyebrow">PROCESSO {claim.case.id.slice(0, 8).toUpperCase()}</span>
-                      <h2>{claim.case.holder.structureName}</h2>
-                      <p>{claim.case.holder.jurisdiction} · Participação registrada: {claim.percentage.toString()}%</p>
+                      <span className="eyebrow">PROCESSO {claim.caseId.slice(0, 8).toUpperCase()}</span>
+                      <h2>{claim.structureName}</h2>
+                      <p>{claim.structureJurisdiction} · Participação registrada: {claim.percentage.toString()}%</p>
                     </div>
                     <span className="beneficiary-claim-status">{presentation.label}</span>
                   </div>
                   <div className="beneficiary-claim-meta">
                     <span>Comunicação registrada</span>
-                    <strong>{claim.case.reportedAt.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
+                    <strong>{claim.reportedAt.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
                     <span>Sua jurisdição cadastrada</span>
-                    <strong>{claim.beneficiary.jurisdiction}</strong>
+                    <strong>{claim.beneficiaryJurisdiction}</strong>
                     {claim.contestationDeadline && (
                       <>
                         <span>Prazo de contestação</span>
