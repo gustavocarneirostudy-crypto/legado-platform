@@ -65,7 +65,7 @@ A associação implementada nesta versão depende de sessão autenticada, e-mail
 
 
 ### Infraestrutura documental — integração de código preparada
-O Object Storage do projeto Neon não está disponível na região atual `aws-sa-east-1`. O código agora usa Vercel Private Blob com upload presigned, validação de origem, autorização do vínculo ativo, limite de 10 MB, conferência de assinatura MIME e hash SHA-256 no servidor. O armazenamento continua bloqueado até criar/conectar um Blob privado ao projeto LEGADO correto e disponibilizar OIDC e chave pública de webhook. Nenhum store foi criado porque a conexão Vercel disponível não lista o projeto LEGADO.
+O Object Storage do projeto Neon não está disponível na região atual `aws-sa-east-1`. O código agora usa Vercel Private Blob com upload presigned, validação de origem, autorização do vínculo ativo, limite de 10 MB, conferência de assinatura MIME e hash SHA-256 no servidor. O armazenamento continua bloqueado até criar/conectar um Blob privado ao projeto LEGADO correto e disponibilizar OIDC, chave pública de webhook e a variável explícita `EVIDENCE_BLOB_ACCESS_MODE=private`. Nenhum store foi criado porque a conexão Vercel disponível não lista o projeto LEGADO.
 
 
 ### Ciclo de evidências — base de dados e regras preparado

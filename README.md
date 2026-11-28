@@ -95,7 +95,10 @@ npm run db:seed
 - POST /api/compliance/evaluate — avaliação demonstrativa com versões vigentes das duas jurisdições.
 - POST /api/rescue/calculate — cálculo demonstrativo com tabela de penalidades versionada.
 - GET /api/audit — eventos relacionados à estrutura e verificação da cadeia.
-- GET /api/health — estado da aplicação e conexão com PostgreSQL.\n- POST /api/webhooks/evidence-scan — callback HMAC autenticado do scanner; permanece desabilitado até configurar EVIDENCE_SCANNER_WEBHOOK_SECRET e um fornecedor real.
+- GET /api/health — estado da aplicação e conexão com PostgreSQL.
+- POST /api/evidence/upload — upload presigned privado, condicionado à configuração do Blob privado.
+- GET /api/evidence/:evidenceId/content — visualização protegida para analistas de evidências limpas em revisão.
+- POST /api/webhooks/evidence-scan — callback HMAC autenticado do scanner; permanece desabilitado até configurar EVIDENCE_SCANNER_WEBHOOK_SECRET e um fornecedor real.
 
 ## Segurança e limites
 
@@ -106,7 +109,7 @@ npm run db:seed
 - A solicitação de contato do beneficiário apenas avança sua reivindicação de REPORTED para CONTACT_PENDING e gera auditoria; não envia documentos, não comprova identidade e não autoriza transferência.
 - A contestação só pode ser aberta durante uma janela válida e suspende a reivindicação contestada; não decide seu mérito.
 - O painel /review exige papel ANALYST e registra uma conclusão factual atribuída; a conclusão apenas encaminha para conformidade, sem aprovar direitos ou liberar ativos.
-- A associação da conta por e-mail não equivale à verificação de identidade. O upload privado e a revisão documental estão implementados no código, mas dependem de Blob privado conectado ao projeto LEGADO correto e de scanner antimalware real. Sem essas configurações, o endpoint retorna 503 e nenhum arquivo sai da quarentena. KYC/IDV, biometria, comprovação de parentesco, assinatura qualificada e notificação transacional ainda não estão integrados.
+- A associação da conta por e-mail não equivale à verificação de identidade. O upload privado e a revisão documental estão implementados no código, mas dependem de Blob privado conectado ao projeto LEGADO correto e de scanner antimalware real. Sem essas configurações, incluindo EVIDENCE_BLOB_ACCESS_MODE=private, o endpoint retorna 503 e nenhum arquivo sai da quarentena. KYC/IDV, biometria, comprovação de parentesco, assinatura qualificada e notificação transacional ainda não estão integrados.
 - O dashboard /demo usa dados sintéticos e perfis ilustrativos.
 - Aurora e Boreal são regras fictícias; o motor não interpreta leis reais.
 - Não há transferência financeira real.

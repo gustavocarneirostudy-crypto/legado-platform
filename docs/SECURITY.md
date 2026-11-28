@@ -113,3 +113,5 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - O painel `/review/evidence` permite aceitar o arquivo apenas para a etapa seguinte de verificação ou rejeitá-lo por códigos fechados. A aprovação não altera o estado de identidade do beneficiário nem comprova parentesco, tutela ou direito sucessório.
 - O código falha fechado enquanto o Blob privado não estiver conectado ao projeto correto e a chave pública do callback não estiver configurada.
 - A conexão Vercel disponível nesta sessão lista outro projeto, não o projeto LEGADO; nenhum armazenamento foi criado ou conectado. O scanner externo também não está conectado. Portanto, não envie documentos reais: mesmo com o endpoint implementado, os arquivos não avançam da quarentena sem scanner real.
+
+- A configuração do upload exige a variável explícita `EVIDENCE_BLOB_ACCESS_MODE=private`, além das credenciais do store e da chave pública do callback. Isso mantém o fluxo bloqueado por padrão e evita uso acidental de um store público.
