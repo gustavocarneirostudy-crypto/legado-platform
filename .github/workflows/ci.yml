@@ -13,6 +13,10 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Generate Prisma Client
+        run: npx prisma generate
+      - name: Validate Prisma schema
+        run: npx prisma validate
       - name: Report dependency advisories
         run: |
           npm audit --json > audit-report.json || true

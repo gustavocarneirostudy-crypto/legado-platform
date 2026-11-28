@@ -4,25 +4,25 @@
 
 > Projeto educacional do desafio D-6. Aurora e Boreal são jurisdições inteiramente fictícias. Nenhuma operação movimenta dinheiro ou representa aconselhamento jurídico.
 
-## Objetivos da versão 0.1
+## Versão 0.1
 
-- Dashboard demonstrativo com perfis Titular, Beneficiário e Compliance.
+- Dashboard responsivo com perfis de demonstração Titular, Beneficiário e Compliance.
 - Cenários sintéticos de Helena Vale (Aurora) e Omar Neri (Boreal).
 - Motor determinístico de regras versionadas.
 - Máquina de estados para solicitações sucessórias.
 - Simulação de portabilidade e resgate.
-- Esquema PostgreSQL/Prisma e documentação técnica.
-- Testes unitários das regras centrais.
+- Esquema PostgreSQL/Prisma 7.
+- Testes unitários para regras, transições e cálculos.
 
 ## Stack
 
-Next.js, React, TypeScript, PostgreSQL, Prisma, Zod e Vitest.
+Next.js, React, TypeScript, PostgreSQL, Prisma ORM 7, Zod e Vitest.
 
 ## Requisitos
 
-- Node.js 20.9+
+- Node.js 20.19+
 - npm 10+
-- PostgreSQL 15+ (opcional para a interface demo; necessário para persistência)
+- PostgreSQL 15+ (necessário para persistência; a demonstração visual usa dados sintéticos locais)
 
 ## Desenvolvimento
 
@@ -39,8 +39,8 @@ Abra http://localhost:3000.
 Configure `DATABASE_URL` em `.env` e execute:
 
 ```bash
-npx prisma generate
-npx prisma migrate dev --name init
+npm run db:generate
+npm run db:migrate -- --name init
 npm run db:seed
 ```
 
@@ -54,10 +54,10 @@ npm run build
 
 ## Segurança e limites
 
-- Os dados incluídos são sintéticos.
+- Todos os dados incluídos são sintéticos.
 - A biometria e as confirmações são simulações.
-- O motor não interpreta leis reais; aplica somente regras fictícias versionadas.
+- O motor aplica somente regras fictícias versionadas; não interpreta leis reais.
 - Não há transferência financeira real.
-- Documentos, tokens, credenciais e dados pessoais reais não devem ser inseridos nesta demonstração.
+- Não insira documentos, tokens, credenciais ou dados pessoais reais nesta demonstração.
 
 Consulte `docs/` para especificação, regras fictícias e limitações.
