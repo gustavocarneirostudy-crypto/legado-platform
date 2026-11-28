@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { signOutAction } from "../auth/actions";
 import { getBeneficiaryClaimPresentation } from "@/lib/domain/beneficiary-portal";
 import { ClaimContactRequest } from "./ClaimContactRequest";
+import { ClaimChallengeForm } from "./ClaimChallengeForm";
 
 export const dynamic = "force-dynamic";
 
@@ -154,6 +155,11 @@ export default async function BeneficiaryPortalPage() {
                     <p>{presentation.nextStep}</p>
                   </div>
                   <ClaimContactRequest claimId={claim.id} initialStatus={claim.status} />
+                  <ClaimChallengeForm
+                    claimId={claim.id}
+                    initialStatus={claim.status}
+                    deadline={claim.contestationDeadline?.toISOString() ?? null}
+                  />
                 </article>
               );
             })}
