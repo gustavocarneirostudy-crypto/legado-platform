@@ -19,6 +19,7 @@ export async function DELETE(
 
   try {
     const deactivated = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${holder.id}))`;
       const result = await tx.trustedWitness.updateMany({
         where: { id: witnessId, holderId: holder.id, active: true },
         data: { active: false },
