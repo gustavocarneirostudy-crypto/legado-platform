@@ -20,7 +20,7 @@ jobs:
       - name: Report dependency advisories
         run: |
           npm audit --json > audit-report.json || true
-          node -e 'const a=require("./audit-report.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(`${name} | ${v.severity} | ${v.isDirect ? "direct" : "transitive"} | fix=${JSON.stringify(v.fixAvailable)}`);'
+          node -e 'const a=require("./audit-report.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) { console.log(name+" | "+v.severity+" | range="+v.range+" | fix="+JSON.stringify(v.fixAvailable)); for (const x of v.via || []) console.log("  - "+(typeof x==="string" ? x : x.title+" | "+x.range+" | "+x.url)); }'
           rm audit-report.json
       - run: npm run typecheck
       - run: npm test
