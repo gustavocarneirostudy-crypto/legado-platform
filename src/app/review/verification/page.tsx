@@ -4,7 +4,6 @@ import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 import { signOutAction } from "../../auth/actions";
-import { CLAIM_VERIFICATION_LABELS } from "@/lib/domain/claim-verification";
 import { ClaimVerificationActions } from "./ClaimVerificationActions";
 import { isPrivateEvidenceStorageConfigured } from "@/lib/storage/vercel-blob";
 
@@ -133,17 +132,22 @@ export default async function ClaimVerificationPage() {
                   <div className="claim-verification-evidence">
                     <strong>Documentos disponíveis para conferência</strong>
                     {claim.evidence.map((item) => (
-                      <a
-                        key={item.id}
-                        href={"/api/evidence/" + encodeURIComponent(item.id) + "/content"}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-disabled={!storageReady}
-                        onClick={!storageReady ? (event) => event.preventDefault() : undefined}
-                      >
-                        <span>{evidenceTypeLabels[item.type] ?? "Documento"} · {item.contentType ?? "Formato desconhecido"}</span>
-                        <small>{item.createdAt.toLocaleString("pt-BR")} · {((item.sizeBytes ?? 0) / (1024 * 1024)).toFixed(2)} MB</small>
-                      </a>
+                      {storageReady ? (
+                        <a
+                          key={item.id}
+                          href={"/api/evidence/" + encodeURIComponent(item.id) + "/content"}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <span>{evidenceTypeLabels[item.type] ?? "Documento"} · {item.contentType ?? "Formato desconhecido"}</span>
+                          <small>{item.createdAt.toLocaleString("pt-BR")} · {((item.sizeBytes ?? 0) / (1024 * 1024)).toFixed(2)} MB</small>
+                        </a>
+                      ) : (
+                        <div key={item.id} className="claim-verification-evidence-disabled">
+                          <span>{evidenceTypeLabels[item.type] ?? "Documento"} · {item.contentType ?? "Formato desconhecido"}</span>
+                          <small>Visualização indisponível até conectar o Blob privado</small>
+                        </div>
+                      )}
                     ))}
                   </div>
                   <ClaimVerificationActions

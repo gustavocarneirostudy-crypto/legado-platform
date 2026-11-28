@@ -46,6 +46,7 @@ export async function GET(_request: Request, context: RouteContext) {
       storageRef: true,
       contentType: true,
       sizeBytes: true,
+      status: true,
       claim: { select: { caseId: true } },
     },
   });

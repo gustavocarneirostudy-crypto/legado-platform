@@ -13,6 +13,7 @@ export const CLAIM_VERIFICATION_OUTCOMES = [
 export type ClaimVerificationType = (typeof CLAIM_VERIFICATION_TYPES)[number];
 export type ClaimVerificationOutcome = (typeof CLAIM_VERIFICATION_OUTCOMES)[number];
 export type ClaimVerificationStatus = "NOT_STARTED" | ClaimVerificationOutcome;
+export type ClaimVerificationEvidenceType = "IDENTITY_DOCUMENT" | "RELATIONSHIP_PROOF" | "GUARDIAN_PROOF";
 
 export const CLAIM_VERIFICATION_LABELS: Record<ClaimVerificationType, string> = {
   CIVIL_IDENTITY: "Identidade civil",
@@ -26,7 +27,7 @@ export const CLAIM_VERIFICATION_DESCRIPTIONS: Record<ClaimVerificationType, stri
   LEGAL_REPRESENTATION: "Organização da documentação de tutela ou representação, quando aplicável",
 };
 
-export const CLAIM_VERIFICATION_EVIDENCE_TYPES: Record<ClaimVerificationType, string> = {
+export const CLAIM_VERIFICATION_EVIDENCE_TYPES: Record<ClaimVerificationType, ClaimVerificationEvidenceType> = {
   CIVIL_IDENTITY: "IDENTITY_DOCUMENT",
   FAMILY_RELATIONSHIP: "RELATIONSHIP_PROOF",
   LEGAL_REPRESENTATION: "GUARDIAN_PROOF",

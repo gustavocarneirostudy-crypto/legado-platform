@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { EvidenceType } from "@prisma/client";
 import { z } from "zod";
 import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
@@ -85,19 +86,19 @@ export async function recordClaimVerificationPrecheckAction(input: {
       const acceptedEvidence = await tx.evidence.findMany({
         where: {
           claimId: claim.id,
-          type: requiredEvidenceType as never,
+          type: requiredEvidenceType as EvidenceType,
           status: "VERIFIED",
           scanStatus: "CLEAN",
           storageProvider: "VERCEL_BLOB",
         },
         orderBy: { createdAt: "asc" },
-        select: { id: true },
+        select: { id: true, type: true },
       });
       const evidenceIds = acceptedEvidence.map((item) => item.id);
 
       if (
         parsed.data.outcome === "READY_FOR_SPECIALIST" &&
-        !canMarkReadyForSpecialist(parsed.data.type, [requiredEvidenceType])
+        !canMarkReadyForSpecialist(parsed.data.type, acceptedEvidence.map((item) => item.type))
       ) {
         return { kind: "MISSING_EVIDENCE" as const };
       }
