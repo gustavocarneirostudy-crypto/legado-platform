@@ -80,6 +80,16 @@ export default async function AccessPage() {
         {!shouldShowAccessSelector(access) && holder && (
           <p className="access-single-context">Sua conta possui apenas o contexto de titular no momento. Os portais de beneficiário e testemunha aparecerão aqui quando houver vínculos confirmados.</p>
         )}
+        {user.role === "ANALYST" && (
+          <Link className="access-option" href="/review">
+            <span className="access-option-copy">
+              <span className="eyebrow">PERMISSÃO DE ANALISTA</span>
+              <strong>Painel de revisão humana</strong>
+              <small>Consultar contestações abertas e revisar reivindicações atribuídas à sua conta.</small>
+            </span>
+            <span className="access-option-arrow" aria-hidden="true">→</span>
+          </Link>
+        )}
 
         <p className="auth-note">O acesso a um portal não comprova identidade civil, parentesco ou direito sucessório. Não compartilhe documentos ou credenciais por canais não validados.</p>
         <form action={signOutAction} className="access-signout">
