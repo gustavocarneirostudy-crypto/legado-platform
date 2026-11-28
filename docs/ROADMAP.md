@@ -66,3 +66,15 @@ A associação implementada nesta versão depende de sessão autenticada, e-mail
 
 ### Infraestrutura documental — bloqueio identificado
 O Object Storage do projeto Neon não está disponível na região atual `aws-sa-east-1`. O recebimento de documentos permanece desabilitado até provisionar um armazenamento privado compatível, configurar segredos no ambiente correto e integrar varredura antimalware. Vercel Blob privado em `gru1` é uma alternativa a avaliar; nenhum bucket foi criado nesta etapa.
+
+
+### Ciclo de evidências — base de dados e regras preparado
+- [concluído] Estados explícitos de quarentena, revisão pendente, verificada e rejeitada.
+- [concluído] Estado separado de varredura antimalware, com falha mantendo o arquivo em quarentena.
+- [concluído] Regras puras que impedem revisão antes de scan limpo e restringem decisão ao papel ANALYST.
+- [concluído] Metadados para hash, MIME type, tamanho, provedor, remetente e revisor; sem guardar nome original do arquivo.
+- [pendente] Provedor de armazenamento privado, URLs assinadas de curta duração, visualização autenticada e varredura antimalware real.
+- [pendente] Ações transacionais de aprovação/rejeição integradas ao painel do analista, após a visualização segura estar disponível.
+- [pendente] Migração de dados legados de evidências, se houver registros criados fora do fluxo novo.
+
+A tabela Evidence estava vazia no banco principal quando esta etapa foi iniciada. O schema continua mantendo os campos legados `verified/verifiedAt` por compatibilidade, mas os novos fluxos devem usar somente `status/scanStatus`.

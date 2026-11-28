@@ -55,6 +55,26 @@ enum EvidenceType {
   OTHER
 }
 
+enum EvidenceStatus {
+  QUARANTINED
+  PENDING_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum EvidenceScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  ERROR
+}
+
+enum EvidenceStorageProvider {
+  NEON_OBJECT_STORAGE
+  VERCEL_BLOB
+  S3_COMPATIBLE
+}
+
 enum ChoiceType {
   PORTABILITY
   RESCUE
@@ -76,7 +96,9 @@ model User {
   holder            Holder?
   beneficiaryLinks  BeneficiaryAccountLink[]
   analystOpinions   ComplianceOpinion[] @relation("OpinionAnalyst")
-  auditEvents     AuditEvent[]        @relation("AuditActor")
+  uploadedEvidence  Evidence[]          @relation("EvidenceUploader")
+  reviewedEvidence  Evidence[]          @relation("EvidenceReviewer")
+  auditEvents       AuditEvent[]        @relation("AuditActor")
 }
 
 model Holder {
@@ -195,15 +217,31 @@ model BeneficiaryClaim {
 }
 
 model Evidence {
-  id         String           @id @default(cuid())
-  claimId    String
-  type       EvidenceType
-  storageRef String
-  sha256     String
-  verified   Boolean          @default(false)
-  verifiedAt DateTime?
-  claim      BeneficiaryClaim @relation(fields: [claimId], references: [id])
-  createdAt  DateTime         @default(now())
+  id                String                  @id @default(cuid())
+  claimId           String
+  type              EvidenceType
+  /// Opaque private object key only; never store a public or presigned URL here.
+  storageRef        String
+  storageProvider   EvidenceStorageProvider?
+  sha256            String
+  contentType       String?
+  sizeBytes         Int?
+  status            EvidenceStatus           @default(QUARANTINED)
+  scanStatus        EvidenceScanStatus       @default(PENDING)
+  scanCompletedAt   DateTime?
+  uploadedByUserId  String?
+  reviewedByUserId  String?
+  reviewedAt        DateTime?
+  reviewCode        String?
+  /// Deprecated compatibility fields. Workflow decisions must use status and scanStatus.
+  verified          Boolean                  @default(false)
+  verifiedAt        DateTime?
+  claim             BeneficiaryClaim         @relation(fields: [claimId], references: [id])
+  uploader          User?                    @relation("EvidenceUploader", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  reviewer          User?                    @relation("EvidenceReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  createdAt         DateTime                 @default(now())
+  @@index([claimId, status])
+  @@index([status, scanStatus])
 }
 
 model Confirmation {

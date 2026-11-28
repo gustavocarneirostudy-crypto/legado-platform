@@ -69,3 +69,15 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - A API de contato e a API de contestação rejeitam chamadas sem vínculo ativo, mesmo quando a sessão possui e-mail confirmado.
 - Um vínculo revogado permanece revogado; a ação de autoatendimento não o reativa nem limpa a data de revogação.
 - O portal informa que a reativação de vínculo revogado depende de revisão por canal oficial.
+
+
+## Ciclo de evidências e quarentena
+- Evidência nova começa em `QUARANTINED/PENDING`.
+- Resultado limpo do scanner move para `PENDING_REVIEW/CLEAN`.
+- Resultado infectado move para `REJECTED/INFECTED`, sem acesso à revisão humana.
+- Falha do scanner mantém `QUARANTINED/ERROR`; nova tentativa pode produzir resultado limpo.
+- Somente `ANALYST` pode revisar evidência em `PENDING_REVIEW/CLEAN`.
+- Aprovação humana move para `VERIFIED/CLEAN`; rejeição move para `REJECTED/CLEAN`.
+- Estados finais não podem receber segunda decisão.
+- Nenhuma URL pública/pré-assinada deve ser gravada em `storageRef), logs ou auditoria.
+- Sem provedor privado e scanner configurados, o sistema não recebe nem disponibiliza arquivos.

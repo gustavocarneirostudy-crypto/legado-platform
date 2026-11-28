@@ -81,3 +81,13 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - A correspondência de e-mail confirmado é usada apenas para permitir a criação inicial do vínculo; depois disso, as ações do portal exigem o vínculo persistido e não revogado.
 - Um vínculo com estado `REVOKED` é terminal para autoatendimento. O próprio usuário não pode reativá-lo; a revisão exige canal oficial e ação administrativa controlada.
 - A página pode informar que existe uma comunicação associada ao e-mail, mas oculta os detalhes do processo até a associação ser concluída.
+
+
+## Ciclo técnico de evidências — preparado, upload ainda desabilitado
+- O estado autoritativo da evidência é `Evidence.status`; o campo legado `verified` não deve ser usado para autorização ou decisão.
+- Cada objeto deve ser referenciado por uma chave opaca privada em `storageRef`; URLs públicas ou pré-assinadas nunca são persistidas no banco ou na auditoria.
+- Uma evidência começa em quarentena. Somente um resultado de varredura antimalware limpo pode movê-la para revisão humana.
+- Falha do scanner mantém o arquivo em quarentena; arquivo infectado é rejeitado e nunca chega à fila humana.
+- Somente papel `ANALYST` pode revisar evidência limpa em `PENDING_REVIEW`. A aprovação não substitui análise jurídica nem comprova parentesco por si só.
+- O schema registra tipo, hash SHA-256, MIME type, tamanho, provedor, responsável pelo envio, revisor, horários e código de revisão. Não armazena nome original do arquivo.
+- Nenhum endpoint de upload ou visualização foi habilitado: o Object Storage do Neon não atende à região `aws-sa-east-1` e a conta Vercel conectada não concedeu acesso para configurar Blob privado.
