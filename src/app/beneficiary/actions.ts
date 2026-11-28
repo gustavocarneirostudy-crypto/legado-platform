@@ -7,6 +7,7 @@ import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 import { appendAuditEvent } from "@/lib/audit/append-event";
 import { transitionClaim, type ClaimState } from "@/lib/domain/state-machine";
+import { isContestationOpen } from "@/lib/domain/contestation";
 
 type ActionResult = {
   ok: boolean;
@@ -118,7 +119,6 @@ const challengeSchema = z.object({
   reason: z.string().trim().min(30).max(1000),
 }).strict();
 
-import { isContestationOpen } from "@/lib/domain/contestation";
 
 export async function submitBeneficiaryChallengeAction(input: {
   claimId: string;
