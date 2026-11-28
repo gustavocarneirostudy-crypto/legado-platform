@@ -23,7 +23,7 @@ export default async function AuditPage() {
   const relatedEvents = await prisma.auditEvent.findMany({
     where: {
       OR: [
-        { actorId: user.id },
+        { actorId: user.id, caseId: null },
         ...(caseIds.length > 0 ? [{ caseId: { in: caseIds } }] : []),
       ],
     },
