@@ -386,7 +386,9 @@ export async function linkBeneficiaryAccountAction(claimId: string): Promise<Act
       ok: true,
       status: result.status,
       message: result.alreadyLinked
-        ? "Sua conta já está associada a este registro por e-mail confirmado. A identidade civil e o parentesco continuam pendentes."
+        ? result.status === "IDENTITY_VERIFIED"
+          ? "Sua conta já está associada e a verificação de identidade civil foi registrada. O parentesco e o direito sucessório continuam pendentes."
+          : "Sua conta já está associada a este registro por e-mail confirmado. A identidade civil e o parentesco continuam pendentes."
         : "Conta associada por e-mail confirmado. Isso não comprova identidade civil, parentesco ou direito sucessório.",
     };
   } catch {

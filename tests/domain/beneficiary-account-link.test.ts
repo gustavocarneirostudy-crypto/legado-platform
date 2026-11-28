@@ -52,6 +52,7 @@ describe("beneficiary account link lifecycle", () => {
   it("treats only non-revoked persisted links as active", () => {
     expect(isBeneficiaryAccountLinkActive("EMAIL_CONFIRMED")).toBe(true);
     expect(isBeneficiaryAccountLinkActive("IDENTITY_PENDING")).toBe(true);
+    expect(isBeneficiaryAccountLinkActive("IDENTITY_VERIFIED")).toBe(true);
     expect(isBeneficiaryAccountLinkActive("REVOKED")).toBe(false);
     expect(isBeneficiaryAccountLinkActive(null)).toBe(false);
   });
