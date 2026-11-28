@@ -60,6 +60,14 @@ export async function POST(request: Request) {
       });
       if (created.count === 0) throw new AlreadyConfirmedError();
 
+      const refreshedClaims = await tx.beneficiaryClaim.findMany({
+        where: { caseId: successionCase.id },
+        select: { confirmations: { select: { witnessId: true } } },
+      });
+      const confirmationCount = refreshedClaims.length > 0
+        ? Math.min(...refreshedClaims.map((claim) => new Set(claim.confirmations.map((item) => item.witnessId)).size))
+        : 0;
+
       await appendAuditEvent(tx, {
         actorId: user.id,
         caseId: successionCase.id,
@@ -79,6 +87,7 @@ export async function POST(request: Request) {
         caseId: successionCase.id,
         confirmationsCreated: created.count,
         claimCount: successionCase.claims.length,
+        confirmationCount,
       };
     });
 
