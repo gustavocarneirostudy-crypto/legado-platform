@@ -23,6 +23,13 @@
 - Contestação suspende a execução.
 - Boreal exige revisão humana e custodiante aprovado para não residente.
 
+## Contestação formal
+- Beneficiário autenticado e com e-mail confirmado consegue contestar somente reivindicação vinculada ao próprio e-mail.
+- Reivindicação fora da janela, com prazo ausente ou prazo expirado não aceita contestação.
+- A contestação aberta cria um único registro, suspende a reivindicação e gera auditoria sem armazenar o texto livre no payload.
+- Repetição de envio não cria uma segunda contestação aberta.
+- Uma contestação não aprova, rejeita nem autoriza execução.
+
 ## Máquina de estados
 - Transições fora do fluxo são rejeitadas.
 - Contestação leva à suspensão.
