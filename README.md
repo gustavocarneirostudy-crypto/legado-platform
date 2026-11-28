@@ -8,11 +8,11 @@
 
 - Dashboard responsivo com perfis de demonstração Titular, Beneficiário e Compliance.
 - Cenários sintéticos de Helena Vale (Aurora) e Omar Neri (Boreal).
-- Motor determinístico de regras versionadas.
-- Máquina de estados para solicitações sucessórias.
-- Simulação de portabilidade e resgate.
-- Esquema PostgreSQL/Prisma 6.
-- Testes unitários para regras, transições e cálculos.
+- Motor determinístico de regras versionadas e máquina de estados.
+- Validação de beneficiários e percentuais.
+- Simulação de portabilidade e resgate com penalidades fictícias.
+- Esquema PostgreSQL/Prisma 6 e seed de jurisdições.
+- Testes unitários e CI com auditoria de dependências.
 
 ## Stack
 
@@ -34,6 +34,14 @@ npm run dev
 
 Abra http://localhost:3000.
 
+## API demonstrativa
+
+- `GET /api/health` — estado do serviço.
+- `GET /api/demo/scenarios` — famílias e casos sintéticos.
+- `POST /api/designations/validate` — valida percentuais e duplicidade.
+- `POST /api/compliance/evaluate` — avalia regras fictícias Aurora/Boreal.
+- `POST /api/rescue/calculate` — calcula penalidade fictícia de resgate.
+
 ## Banco de dados
 
 Configure `DATABASE_URL` em `.env` e execute:
@@ -50,6 +58,7 @@ npm run db:seed
 npm run typecheck
 npm test
 npm run build
+npm audit --audit-level=moderate
 ```
 
 ## Segurança e limites
@@ -60,4 +69,4 @@ npm run build
 - Não há transferência financeira real.
 - Não insira documentos, tokens, credenciais ou dados pessoais reais nesta demonstração.
 
-Consulte `docs/` para especificação, regras fictícias e limitações.
+Consulte `docs/` para especificação, regras fictícias, plano de testes, declaração de IA e limitações.
