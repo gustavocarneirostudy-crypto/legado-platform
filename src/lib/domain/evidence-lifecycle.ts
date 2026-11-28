@@ -1,5 +1,6 @@
 export type EvidenceStatus = "QUARANTINED" | "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
 export type EvidenceScanStatus = "PENDING" | "CLEAN" | "INFECTED" | "ERROR";
+export type EvidenceActor = "SYSTEM_SCANNER" | "ANALYST";
 export type EvidenceEvent =
   | "MALWARE_SCAN_CLEAN"
   | "MALWARE_SCAN_INFECTED"
@@ -23,30 +24,35 @@ export function canReviewEvidence(
 export function transitionEvidence(
   current: EvidenceLifecycleState,
   event: EvidenceEvent,
+  actor: EvidenceActor,
 ): EvidenceLifecycleState {
-  if (event === "MALWARE_SCAN_CLEAN") {
-    if (current.status !== "QUARANTINED" || !["PENDING", "ERROR"].includes(current.scanStatus)) {
-      throw new Error("Evidence is not eligible for a clean scan result.");
+  if (event.startsWith("MALWARE_SCAN_")) {
+    if (actor !== "SYSTEM_SCANNER") {
+      throw new Error("Only the trusted scanner service can report malware scan results.");
     }
-    return { status: "PENDING_REVIEW", scanStatus: "CLEAN" };
-  }
 
-  if (event === "MALWARE_SCAN_INFECTED") {
-    if (current.status !== "QUARANTINED" || !["PENDING", "ERROR"].includes(current.scanStatus)) {
-      throw new Error("Evidence is not eligible for an infected scan result.");
+    if (event === "MALWARE_SCAN_CLEAN") {
+      if (current.status !== "QUARANTINED" || !["PENDING", "ERROR"].includes(current.scanStatus)) {
+        throw new Error("Evidence is not eligible for a clean scan result.");
+      }
+      return { status: "PENDING_REVIEW", scanStatus: "CLEAN" };
     }
-    return { status: "REJECTED", scanStatus: "INFECTED" };
-  }
 
-  if (event === "MALWARE_SCAN_FAILED") {
+    if (event === "MALWARE_SCAN_INFECTED") {
+      if (current.status !== "QUARANTINED" || !["PENDING", "ERROR"].includes(current.scanStatus)) {
+        throw new Error("Evidence is not eligible for an infected scan result.");
+      }
+      return { status: "REJECTED", scanStatus: "INFECTED" };
+    }
+
     if (current.status !== "QUARANTINED" || current.scanStatus === "INFECTED") {
       throw new Error("Evidence cannot enter a scan error state.");
     }
     return { status: "QUARANTINED", scanStatus: "ERROR" };
   }
 
-  if (!canReviewEvidence("ANALYST", current.status, current.scanStatus)) {
-    throw new Error("Evidence must pass malware scanning before human review.");
+  if (actor !== "ANALYST" || !canReviewEvidence(actor, current.status, current.scanStatus)) {
+    throw new Error("Only an analyst can review evidence after a clean malware scan.");
   }
 
   if (event === "HUMAN_REVIEW_APPROVED") {
