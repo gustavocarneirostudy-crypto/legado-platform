@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 import { BeneficiaryManager } from "./BeneficiaryManager";
+import { readBeneficiarySnapshot } from "@/lib/domain/beneficiary-identity";
 
 export const dynamic = "force-dynamic";
 
@@ -25,15 +26,25 @@ export default async function BeneficiariesPage() {
     version: row.version,
     active: row.active,
     createdAt: row.createdAt.toISOString(),
-    allocations: row.allocations.map((allocation) => ({
-      percentage: allocation.percentage.toString(),
-      beneficiary: {
-        id: allocation.beneficiary.id,
+    allocations: row.allocations.map((allocation) => {
+      const snapshot = readBeneficiarySnapshot(allocation.instructions, {
         fullName: allocation.beneficiary.fullName,
         email: allocation.beneficiary.email,
+        phone: allocation.beneficiary.phone,
         jurisdiction: allocation.beneficiary.jurisdiction,
-      },
-    })),
+        dateOfBirth: allocation.beneficiary.dateOfBirth?.toISOString().slice(0, 10) ?? null,
+        relationship: null,
+      });
+      return {
+        percentage: allocation.percentage.toString(),
+        beneficiary: {
+          id: allocation.beneficiary.id,
+          fullName: snapshot.fullName,
+          email: snapshot.email,
+          jurisdiction: snapshot.jurisdiction,
+        },
+      };
+    }),
   }));
 
   return (
