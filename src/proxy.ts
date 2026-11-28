@@ -8,6 +8,7 @@ export default auth.middleware({
 export const config = {
   matcher: [
     "/",
+    "/setup/:path*",
     "/beneficiaries/:path*",
     "/cases/:path*",
     "/jurisdictions/:path*",
