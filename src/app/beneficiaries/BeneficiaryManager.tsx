@@ -146,7 +146,7 @@ export function BeneficiaryManager({
         <section className="designation-history">
           <div className="designation-current-head">
             <div>
-              <span className="eyebrow">HISTÓRICO IMUTÁVEL</span>
+              <span className="eyebrow">HISTÓRICO VERSIONADO</span>
               <h2>Versões anteriores</h2>
             </div>
           </div>
@@ -166,7 +166,7 @@ export function BeneficiaryManager({
         <div className="auth-heading">
           <span className="eyebrow">NOVA VERSÃO</span>
           <h2>Indique seus beneficiários</h2>
-          <p>As novas indicações criam uma versão imutável e revogam a anterior, preservando o histórico.</p>
+          <p>As novas indicações criam uma versão e revogam a anterior, preservando suas alocações e o histórico.</p>
         </div>
         <label className="auth-field">Observação da designação
           <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="Opcional" />
