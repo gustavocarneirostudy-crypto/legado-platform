@@ -22,6 +22,8 @@ export const config = {
     "/api/witnesses/:path*",
     "/api/witness/:path*",
     "/api/audit/:path*",
+    "/api/compliance/:path*",
+    "/api/rescue/:path*",
     "/api/cases/:path*",
   ],
 };
