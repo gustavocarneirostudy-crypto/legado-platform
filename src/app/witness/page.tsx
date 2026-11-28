@@ -25,27 +25,53 @@ export default async function WitnessPage() {
             where: { status: { not: "CLOSED" } },
             orderBy: { reportedAt: "desc" },
             take: 1,
-            select: { id: true, status: true, reportedAt: true },
+            select: {
+              id: true,
+              status: true,
+              reportedAt: true,
+              openedBy: true,
+              claims: {
+                select: {
+                  confirmations: { select: { witnessId: true } },
+                },
+              },
+            },
           },
         },
       },
     },
   });
 
-  const assignments = rows.map((assignment) => ({
-    witnessId: assignment.id,
-    holderId: assignment.holder.id,
-    holderName: assignment.holder.fullName,
-    structureName: assignment.holder.structureName,
-    jurisdiction: assignment.holder.jurisdiction,
-    activeCase: assignment.holder.successionCases[0]
-      ? {
-          id: assignment.holder.successionCases[0].id,
-          status: assignment.holder.successionCases[0].status,
-          reportedAt: assignment.holder.successionCases[0].reportedAt.toISOString(),
-        }
-      : null,
-  }));
+  const assignments = rows.map((assignment) => {
+    const activeCase = assignment.holder.successionCases[0];
+    const claims = activeCase?.claims ?? [];
+    const confirmationCount = claims.length > 0
+      ? Math.min(...claims.map((claim) => new Set(claim.confirmations.map((item) => item.witnessId)).size))
+      : 0;
+    const alreadyConfirmed = claims.length > 0 &&
+      claims.every((claim) => claim.confirmations.some((item) => item.witnessId === assignment.id));
+    const isReporter = activeCase?.openedBy === user.id;
+
+    return {
+      witnessId: assignment.id,
+      holderId: assignment.holder.id,
+      holderName: assignment.holder.fullName,
+      structureName: assignment.holder.structureName,
+      jurisdiction: assignment.holder.jurisdiction,
+      activeCase: activeCase
+        ? {
+            id: activeCase.id,
+            status: activeCase.status,
+            reportedAt: activeCase.reportedAt.toISOString(),
+            claimsCount: claims.length,
+            confirmationCount,
+            isReporter,
+            alreadyConfirmed,
+            canConfirm: !isReporter && !alreadyConfirmed && claims.length > 0,
+          }
+        : null,
+    };
+  });
 
   return (
     <main className="auth-shell">
