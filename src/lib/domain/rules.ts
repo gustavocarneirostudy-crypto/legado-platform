@@ -4,7 +4,7 @@ const RULE_VERSION={AURORA:"AURORA-2026.1",BOREAL:"BOREAL-2026.1"} as const;
 export function evaluateCompliance(input:ComplianceInput):ComplianceResult{
 const reasons:string[]=[];
 const distinctConfirmations=new Set(input.confirmations.filter(x=>x.confirmed).map(x=>x.witnessId)).size;
-const requiresHumanReview=input.structureJurisdiction==="BOREAL"||input.beneficiaryAge<18||input.contested;
+const requiresHumanReview=input.structureJurisdiction==="BOREAL"||input.beneficiaryJurisdiction==="BOREAL"||input.beneficiaryAge<18||input.contested;
 const result=(status:ComplianceResult["status"]):ComplianceResult=>({status,ruleVersions:[RULE_VERSION[input.structureJurisdiction],RULE_VERSION[input.beneficiaryJurisdiction]],distinctConfirmations,reasons,permittedDestinations:status==="APPROVED"?["PORTABILITY","RESCUE"]:[],requiresHumanReview});
 if(!input.documents.deathCertificate||!input.documents.identity||!input.documents.relationship){reasons.push("Documentação obrigatória incompleta: óbito, identidade e vínculo.");return result("NEEDS_DOCUMENTS");}
 if(input.beneficiaryAge<18&&!input.documents.guardianOrCustodian){reasons.push("Beneficiário menor: falta comprovação do representante ou da custódia protegida.");return result("NEEDS_DOCUMENTS");}
