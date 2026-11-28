@@ -65,9 +65,10 @@ npm run db:seed
 ## Fluxos da aplicação
 
 - / — workspace real do titular.
+- /access — seletor autenticado entre os contextos de titular, beneficiário e testemunha quando há vínculos correspondentes.
 - /setup — cadastro inicial da estrutura.
 - /beneficiaries — criação e histórico de designações.
-- /beneficiary — portal restrito de consulta de reivindicações vinculadas ao e-mail confirmado.
+- /beneficiary — portal restrito de consulta de reivindicações vinculadas ao e-mail confirmado, com solicitação auditada de contato seguro.
 - /witnesses — cadastro e desativação de testemunhas.
 - /witness — portal da testemunha e comunicação de possível falecimento.
 - /cases — consulta de processos sucessórios.
@@ -97,6 +98,7 @@ npm run db:seed
 - O e-mail verificado é usado para associar a conta da testemunha; isso não equivale a prova de identidade civil.
 - A comunicação da testemunha apenas cria um processo no estado REPORTED e reivindicações vinculadas. Não comprova óbito nem autoriza acesso a valores ou transferências.
 - O portal do beneficiário consulta apenas reivindicações abertas associadas ao e-mail autenticado e confirmado; não existe busca pública por nome, CPF ou patrimônio.
+- A solicitação de contato do beneficiário apenas avança sua reivindicação de REPORTED para CONTACT_PENDING e gera auditoria; não envia documentos, não comprova identidade e não autoriza transferência.
 - Ainda não há upload privado de documentos, KYC/IDV, biometria, assinatura qualificada, notificação por e-mail ou revisão humana no painel.
 - O dashboard /demo usa dados sintéticos e perfis ilustrativos.
 - Aurora e Boreal são regras fictícias; o motor não interpreta leis reais.
