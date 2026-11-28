@@ -1,6 +1,6 @@
 {
   "name": "legado-platform",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Digital Succession Registry - educational multi-jurisdiction prototype",
@@ -44,6 +44,6 @@
     "seed": "tsx prisma/seed.ts"
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.0.0"
   }
 }
