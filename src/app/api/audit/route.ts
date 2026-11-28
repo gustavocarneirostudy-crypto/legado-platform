@@ -12,7 +12,6 @@ export async function GET() {
   const events = await prisma.auditEvent.findMany({
     where: { actorId: user.id },
     orderBy: { createdAt: "asc" },
-    take: 500,
   });
 
   let previousHash: string | null = null;
