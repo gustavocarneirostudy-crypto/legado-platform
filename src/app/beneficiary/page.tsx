@@ -72,7 +72,7 @@ export default async function BeneficiaryPortalPage() {
   };
 
   const [claims, holderProfile] = await Promise.all([
-    prisma.$queryRaw<PortalClaimRow>`SELECT
+    prisma.$queryRaw<PortalClaimRow[]>`SELECT
       bc.id AS "id",
       bc.percentage::text AS "percentage",
       bc.status::text AS "status",
