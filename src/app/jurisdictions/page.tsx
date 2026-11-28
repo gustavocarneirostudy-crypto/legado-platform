@@ -79,7 +79,7 @@ export default async function JurisdictionsPage() {
                   <div className="rule-version">Versão {card.version}</div>
                   <div className="rule-list">
                     <div><span>Confirmações independentes</span><strong>{card.rules.confirmations}</strong></div>
-                    <div><span>Testemunhas de confiança recomendadas</span><strong>{card.rules.trustedWitnessPool}</strong></div>
+                    <div><span>Testemunhas de confiança mínimas</span><strong>{card.rules.trustedWitnessPool}</strong></div>
                     <div><span>Janela de contestação</span><strong>{card.rules.contestationDays} dias</strong></div>
                     <div><span>Revisão humana</span><strong>{card.rules.analystReviewRequired ? "Obrigatória" : "Conforme o caso"}</strong></div>
                     <div><span>Custódia para menores</span><strong>{card.rules.minorsRequireCustody ? "Exigida" : "Não definida"}</strong></div>
