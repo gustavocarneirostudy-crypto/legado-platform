@@ -73,7 +73,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Scanner de evidências não configurado." }, { status: 503 });
   }
 
-  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
     return NextResponse.json({ error: "Content-Type inválido." }, { status: 415 });
   }
 

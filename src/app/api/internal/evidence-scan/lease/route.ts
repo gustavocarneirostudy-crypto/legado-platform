@@ -4,13 +4,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { verifyEvidenceScannerSignature } from "@/lib/security/evidence-scanner-signature";
+import { MAX_EVIDENCE_SCAN_ATTEMPTS } from "@/lib/domain/evidence-upload";
 import { isPrivateEvidenceStorageConfigured } from "@/lib/storage/vercel-blob";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 1024;
-const MAX_SCAN_ATTEMPTS = 5;
 const LEASE_DURATION_MS = 5 * 60 * 1000;
 const URL_DURATION_MS = 2 * 60 * 1000;
 
@@ -53,7 +53,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Armazenamento privado não configurado." }, { status: 503 });
   }
 
-  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
     return NextResponse.json({ error: "Content-Type inválido." }, { status: 415 });
   }
 
@@ -110,7 +111,7 @@ export async function POST(request: Request) {
         "PENDING",
         "ERROR",
         now,
-        MAX_SCAN_ATTEMPTS,
+        MAX_EVIDENCE_SCAN_ATTEMPTS,
         "VERCEL_BLOB",
       );
 

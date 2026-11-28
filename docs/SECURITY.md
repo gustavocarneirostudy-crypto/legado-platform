@@ -116,3 +116,5 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - A conexão Vercel disponível nesta sessão lista outro projeto, não o projeto LEGADO; nenhum armazenamento foi criado ou conectado. O scanner externo também não está conectado. Portanto, não envie documentos reais: mesmo com o endpoint implementado, os arquivos não avançam da quarentena sem scanner real.
 
 - A configuração do upload exige a variável explícita `EVIDENCE_BLOB_ACCESS_MODE=private`, além das credenciais do store e da chave pública do callback. Isso mantém o fluxo bloqueado por padrão e evita uso acidental de um store público.
+
+- O formato de assinatura do worker é HMAC-SHA256 em hexadecimal sobre `timestamp + "." + corpo bruto`, com os cabeçalhos `x-legado-timestamp` e `x-legado-signature`. O mesmo segredo autentica a reserva e o callback; detalhes e exemplos estão em `docs/SCANNER_INTEGRATION.md`.

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { MAX_EVIDENCE_SCAN_ATTEMPTS } from "@/lib/domain/evidence-upload";
 
 const typeLabels: Record<string, string> = {
   DEATH_CERTIFICATE: "Certidão de óbito",
@@ -9,7 +10,7 @@ const typeLabels: Record<string, string> = {
 };
 
 function getStatusLabel(status: string, scanStatus: string, scanAttempts: number): string {
-  if (status === "QUARANTINED" && scanAttempts >= 5) return "Verificação pendente de intervenção operacional";
+  if (status === "QUARANTINED" && scanAttempts >= MAX_EVIDENCE_SCAN_ATTEMPTS) return "Verificação pendente de intervenção operacional";
   if (status === "QUARANTINED" && scanStatus === "PENDING") return "Em quarentena · aguardando varredura";
   if (status === "QUARANTINED" && scanStatus === "ERROR") return "Varredura com falha · aguardando nova tentativa";
   if (status === "PENDING_REVIEW" && scanStatus === "CLEAN") return "Varredura limpa · aguardando analista";

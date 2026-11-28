@@ -118,3 +118,6 @@ npm run db:seed
 - Não insira documentos, tokens, credenciais ou dados pessoais reais nesta versão.
 
 Consulte docs/ para especificação, regras fictícias, plano de testes, declaração de IA, segurança e implantação.
+
+## Contrato do scanner
+Consulte [docs/SCANNER_INTEGRATION.md](docs/SCANNER_INTEGRATION.md) para o formato HMAC, reserva de arquivos, URL privada temporária e callback de resultado.

@@ -27,6 +27,7 @@ export type EvidenceReviewOutcome = "APPROVE" | "REJECT";
 
 export const MAX_EVIDENCE_SIZE_BYTES = 10 * 1024 * 1024;
 export const MAX_EVIDENCE_PER_CLAIM = 10;
+export const MAX_EVIDENCE_SCAN_ATTEMPTS = 5;
 
 export function evidenceExtension(contentType: string): string | null {
   if (contentType === "application/pdf") return "pdf";
