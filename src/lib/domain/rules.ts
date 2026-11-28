@@ -43,6 +43,14 @@ export function evaluateCompliance(
     structure.rules.confirmations,
     beneficiary.rules.confirmations,
   );
+  const requiredTrustedWitnessPool = Math.max(
+    structure.rules.trustedWitnessPool,
+    beneficiary.rules.trustedWitnessPool,
+  );
+  const contestationDays = Math.max(
+    structure.rules.contestationDays,
+    beneficiary.rules.contestationDays,
+  );
   const minorRequiresCustody =
     input.beneficiaryAge < 18 &&
     (structure.rules.minorsRequireCustody || beneficiary.rules.minorsRequireCustody);
@@ -65,6 +73,8 @@ export function evaluateCompliance(
     ruleVersions: [structure.version, beneficiary.version],
     distinctConfirmations,
     requiredConfirmations,
+    requiredTrustedWitnessPool,
+    contestationDays,
     reasons,
     permittedDestinations:
       status === "APPROVED"
