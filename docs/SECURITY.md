@@ -118,3 +118,13 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - A configuração do upload exige a variável explícita `EVIDENCE_BLOB_ACCESS_MODE=private`, além das credenciais do store e da chave pública do callback. Isso mantém o fluxo bloqueado por padrão e evita uso acidental de um store público.
 
 - O formato de assinatura do worker é HMAC-SHA256 em hexadecimal sobre `timestamp + "." + corpo bruto`, com os cabeçalhos `x-legado-timestamp` e `x-legado-signature`. O mesmo segredo autentica a reserva e o callback; detalhes e exemplos estão em `docs/SCANNER_INTEGRATION.md`.
+
+
+## Pré-análise de documentos por categoria
+- A fila `/review/verification` exige papel `ANALYST`, e-mail confirmado, processo aberto e ausência de contestação ativa.
+- A categoria de identidade civil exige evidência `IDENTITY_DOCUMENT`; vínculo familiar exige `RELATIONSHIP_PROOF`; representação legal exige `GUARDIAN_PROOF`.
+- Para marcar um pacote como `READY_FOR_SPECIALIST`, o servidor exige documento do tipo correspondente, com `Evidence.status=VERIFIED`, `scanStatus=CLEAN` e `storageProvider=VERCEL_BLOB`.
+- A decisão grava somente código fechado, identificadores dos documentos, contagem, analista e horário. Não armazena texto livre de análise ou dados pessoais adicionais.
+- Os únicos resultados são `READY_FOR_SPECIALIST`, `NEEDS_DOCUMENTS` e `BLOCKED`. Não existe opção de confirmar identidade civil, parentesco ou representação legal nesta tela.
+- `READY_FOR_SPECIALIST` significa apenas que o pacote foi pré-analisado e organizado. Nenhum documento é enviado a fornecedor externo por esta ação e nenhuma verificação KYC/IDV ou decisão jurídica é simulada.
+- A visualização protegida de documentos também permite arquivos já aceitos para a próxima etapa, sempre com autenticação de analista, scan limpo, Blob privado e evento de auditoria.

@@ -38,7 +38,7 @@ export default async function HumanReviewPage() {
     );
   }
 
-  const [claims, pendingEvidenceCount] = await Promise.all([prisma.beneficiaryClaim.findMany({
+  const [claims, pendingEvidenceCount, pendingVerificationCount] = await Promise.all([prisma.beneficiaryClaim.findMany({
     where: {
       status: { in: ["SUSPENDED", "HUMAN_REVIEW"] },
       challenges: { some: { status: "OPEN" } },
@@ -83,7 +83,7 @@ export default async function HumanReviewPage() {
         select: { analystId: true },
       },
     },
-  }), prisma.evidence.count({ where: { status: "PENDING_REVIEW", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" } })]);
+  }), prisma.evidence.count({ where: { status: "PENDING_REVIEW", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" } }), prisma.beneficiaryClaim.count({ where: { status: { in: ["CONTACT_PENDING", "DOCUMENTS_PENDING", "IDENTITY_REVIEW", "NEEDS_DOCUMENTS"] }, case: { status: { not: "CLOSED" } }, evidence: { some: { status: "VERIFIED", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" } } } })]);
 
   return (
     <main className="auth-shell">
@@ -99,6 +99,10 @@ export default async function HumanReviewPage() {
         </div>
 
         <div className="review-module-links">
+          <Link className="review-module-link" href="/review/verification">
+            <span><strong>Pré-análise de identidade e vínculos</strong><small>Pacotes documentais aceitos que precisam de encaminhamento especializado</small></span>
+            <b>{pendingVerificationCount}</b>
+          </Link>
           <Link className="review-module-link" href="/review/evidence">
             <span><strong>Fila documental</strong><small>Documentos com varredura limpa aguardando inspeção humana</small></span>
             <b>{pendingEvidenceCount}</b>
@@ -151,6 +155,7 @@ export default async function HumanReviewPage() {
         )}
 
         <div className="beneficiary-portal-footer">
+          <Link href="/review/verification">Pré-análise de identidade e vínculos</Link>
           <Link href="/review/evidence">Revisão documental</Link>
           <Link href="/cases">Consultar processos</Link>
           <Link href="/">Voltar ao painel</Link>

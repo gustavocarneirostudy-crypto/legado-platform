@@ -35,7 +35,7 @@ export async function GET(_request: Request, context: RouteContext) {
   const evidence = await prisma.evidence.findFirst({
     where: {
       id: evidenceId,
-      status: "PENDING_REVIEW",
+      status: { in: ["PENDING_REVIEW", "VERIFIED"] },
       scanStatus: "CLEAN",
       storageProvider: "VERCEL_BLOB",
       claim: { case: { status: { not: "CLOSED" } } },
@@ -58,8 +58,8 @@ export async function GET(_request: Request, context: RouteContext) {
     actorId: user.id,
     caseId: evidence.claim.caseId,
     action: "EVIDENCE_VIEWED",
-    previousState: "PENDING_REVIEW",
-    newState: "PENDING_REVIEW",
+    previousState: evidence.status,
+    newState: evidence.status,
     ruleVersion: "LEGADO-EVIDENCE-REVIEW-1",
     payload: {
       evidenceId: evidence.id,

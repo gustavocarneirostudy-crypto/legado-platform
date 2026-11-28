@@ -140,6 +140,7 @@ export default async function EvidenceReviewPage() {
         )}
 
         <div className="beneficiary-portal-footer">
+          <Link href="/review/verification">Pré-análise de identidade e vínculos</Link>
           <Link href="/review">Voltar à revisão humana</Link>
           <Link href="/cases">Consultar processos</Link>
           <Link href="/">Voltar ao painel</Link>

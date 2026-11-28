@@ -91,3 +91,12 @@ A tabela Evidence estava vazia no banco principal quando esta etapa foi iniciada
 - [concluído no código] Histórico separado de resultados de scanner ligado à evidência.
 - [pendente] Configurar armazenamento privado no projeto Vercel correto e segredo do scanner.
 - [pendente] Contratar/configurar scanner real e executar testes de ponta a ponta com arquivos de teste inofensivos e amostras de segurança controladas.
+
+
+### Pré-análise dos pacotes documentais — código implementado
+- [concluído no código] Fila ANALYST separada para organizar evidências aceitas por identidade civil, vínculo familiar e representação legal.
+- [concluído no código] Cada categoria exige documento do tipo correspondente, com scan limpo, revisão documental aceita e objeto no Blob privado, antes de marcar o pacote como pronto para avaliação especializada.
+- [concluído no código] Resultados restritos a pronto para especialista, documentação adicional necessária ou bloqueado; não há opção de marcar identidade, parentesco ou representação como definitivamente verificados.
+- [concluído no código] Ações transacionais e auditoria com códigos fechados e snapshot dos IDs dos documentos examinados.
+- [concluído no código] Portal do beneficiário mostra o andamento da pré-análise sem expor conteúdo documental.
+- [pendente] Integrar fornecedor KYC/IDV real e processo jurídico qualificado para parentesco e representação legal. O estado READY_FOR_SPECIALIST não envia documentos a terceiros nem confirma direitos.

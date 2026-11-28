@@ -288,3 +288,33 @@
 .claim-evidence-status li small[data-status="REJECTED"]{color:#9b4b3e}
 .claim-evidence-status>p{margin:0}
 @media(max-width:600px){.claim-evidence-status li div{align-items:flex-start;flex-direction:column;gap:2px}}
+
+
+/* Specialist precheck for identity, family relationship and representation */
+.claim-verification-actions{display:grid;gap:12px}
+.claim-verification-check{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:11px;background:#fcfcfa}
+.claim-verification-check-heading{display:grid;gap:7px}
+.claim-verification-check-heading>div{display:grid;gap:4px}
+.claim-verification-check-heading strong,.claim-verification-evidence>strong{color:var(--navy);font-size:12px}
+.claim-verification-check-heading p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.claim-verification-check-heading>span{justify-self:start;padding:5px 8px;border-radius:7px;background:#f1eee7;color:#77664e;font-size:10px;font-weight:700}
+.claim-verification-check-meta small{color:var(--muted);font-size:10px}
+.claim-verification-check label{display:grid;gap:6px}
+.claim-verification-check label span{color:var(--navy);font-size:11px;font-weight:700}
+.claim-verification-check select{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:11px}
+.claim-verification-check .secondary-action{justify-self:start}
+.claim-verification-message{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.claim-verification-evidence{display:grid;gap:8px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#fafaf8}
+.claim-verification-evidence>a{display:grid;gap:4px;padding:9px;border-radius:8px;background:#fff;text-decoration:none}
+.claim-verification-evidence>a span{color:var(--navy);font-size:11px;font-weight:700}
+.claim-verification-evidence>a small{color:var(--muted);font-size:10px}
+.claim-verification-evidence>a[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.claim-verification-status{display:grid;gap:11px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.claim-verification-status>div{display:grid;gap:5px}
+.claim-verification-status>div strong{color:var(--navy);font-size:12px}
+.claim-verification-status>div p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.claim-verification-status ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.claim-verification-status li{display:grid;gap:3px;padding:9px;border-radius:8px;background:#f8f8f5}
+.claim-verification-status li strong{color:var(--navy);font-size:10px}
+.claim-verification-status li span{color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:600px){.claim-verification-check .secondary-action{width:100%}}

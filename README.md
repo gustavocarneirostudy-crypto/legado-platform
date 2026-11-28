@@ -77,6 +77,7 @@ npm run db:seed
 - /cases — consulta de processos sucessórios e contestações abertas.
 - /review — fila de revisão humana, exclusiva para contas com papel ANALYST atribuído por administrador.
 - /review/evidence — fila de documentos com varredura limpa, visualização protegida e revisão documental por analista.
+- /review/verification — pré-análise dos pacotes documentais por identidade civil, vínculo familiar e representação legal; não substitui KYC/IDV nem parecer jurídico.
 - /jurisdictions — consulta das regras fictícias vigentes e suas versões.
 - /audit — consulta da trilha de auditoria e verificação das cadeias.
 - /demo — dashboard sintético original, apenas para demonstração.
@@ -97,7 +98,7 @@ npm run db:seed
 - GET /api/audit — eventos relacionados à estrutura e verificação da cadeia.
 - GET /api/health — estado da aplicação e conexão com PostgreSQL.
 - POST /api/evidence/upload — upload presigned privado, condicionado à configuração do Blob privado.
-- GET /api/evidence/:evidenceId/content — visualização protegida para analistas de evidências limpas em revisão.
+- GET /api/evidence/:evidenceId/content — visualização protegida para analistas de evidências limpas em revisão ou já aceitas para a próxima etapa.
 - POST /api/internal/evidence-scan/lease — reserva HMAC autenticada e URL GET privada de curta duração para o worker antimalware.
 - POST /api/webhooks/evidence-scan — callback HMAC autenticado com lease e hash SHA-256 do arquivo.
 

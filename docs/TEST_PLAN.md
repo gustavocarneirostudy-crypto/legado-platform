@@ -110,3 +110,17 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Reservar um documento por lease HMAC, com URL privada de dois minutos, lease de cinco minutos e limite de cinco tentativas.
 - Rejeitar callback com lease expirado, substituído ou hash divergente; aceitar callback duplicado idempotente.
 - Sem Blob privado e chave de callback, o endpoint retorna 503; sem scanner real, nenhum documento sai da quarentena.
+
+
+## Pré-análise de identidade e vínculos
+- Exigir ANALYST autenticado e e-mail confirmado; negar HOLDER, BENEFICIARY, WITNESS e AUDITOR.
+- Bloquear processos encerrados, reivindicações fora das etapas documentais e reivindicações com contestação aberta.
+- Identidade civil só pode ser marcada pronta com documento IDENTITY_DOCUMENT aceito, scan CLEAN e storageProvider VERCEL_BLOB.
+- Vínculo familiar só pode ser marcado pronto com RELATIONSHIP_PROOF aceito, scan CLEAN e storageProvider VERCEL_BLOB.
+- Representação legal só pode ser marcada pronta com GUARDIAN_PROOF aceito, scan CLEAN e storageProvider VERCEL_BLOB.
+- Documento de uma categoria nunca satisfaz automaticamente outra categoria.
+- Rejeitar resultado READY_FOR_SPECIALIST quando não houver evidência elegível; permitir NEEDS_DOCUMENTS e BLOCKED para registrar pendências.
+- Repetição idêntica da mesma decisão e do mesmo conjunto de evidências deve ser idempotente.
+- Registrar mudança de estado e IDs dos documentos na auditoria sem copiar conteúdo documental.
+- Beneficiário deve visualizar apenas o status da pré-análise do próprio processo, nunca IDs internos, documentos ou dados do analista.
+- A pré-análise não pode marcar IDENTITY_VERIFIED, aprovar direitos, avançar para escolha de resgate/portabilidade ou criar execução.
