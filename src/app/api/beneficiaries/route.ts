@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAppUser } from "@/lib/auth/require-app-user";
+import { readBeneficiarySnapshot } from "@/lib/domain/beneficiary-identity";
 
 export const runtime = "nodejs";
 
@@ -20,13 +21,24 @@ export async function GET() {
   });
 
   return NextResponse.json({
-    beneficiaries: allocations.map((item) => ({
-      ...item.beneficiary,
-      allocation: {
-        percentage: item.percentage.toString(),
-        designationVersion: item.designationVersion.version,
-        active: item.designationVersion.active,
-      },
-    })),
+    beneficiaries: allocations.map((item) => {
+      const snapshot = readBeneficiarySnapshot(item.instructions, {
+        fullName: item.beneficiary.fullName,
+        email: item.beneficiary.email,
+        phone: item.beneficiary.phone,
+        jurisdiction: item.beneficiary.jurisdiction,
+        dateOfBirth: item.beneficiary.dateOfBirth?.toISOString().slice(0, 10) ?? null,
+        relationship: null,
+      });
+      return {
+        id: item.beneficiary.id,
+        ...snapshot,
+        allocation: {
+          percentage: item.percentage.toString(),
+          designationVersion: item.designationVersion.version,
+          active: item.designationVersion.active,
+        },
+      };
+    }),
   });
 }
