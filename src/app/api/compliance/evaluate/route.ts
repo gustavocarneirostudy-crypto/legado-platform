@@ -1,9 +1,74 @@
-import {NextResponse} from "next/server";
-import {z} from "zod";
-import {evaluateCompliance} from "@/lib/domain/rules";
-const schema=z.object({
-structureJurisdiction:z.enum(["AURORA","BOREAL"]),beneficiaryJurisdiction:z.enum(["AURORA","BOREAL"]),beneficiaryAge:z.number().int().min(0).max(130),
-documents:z.object({deathCertificate:z.boolean(),identity:z.boolean(),relationship:z.boolean(),guardianOrCustodian:z.boolean()}),
-confirmations:z.array(z.object({witnessId:z.string().min(1),confirmed:z.boolean()})),contested:z.boolean(),analystApproved:z.boolean(),approvedCustodian:z.boolean()
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { requireAppUser } from "@/lib/auth/require-app-user";
+import { evaluateCompliance } from "@/lib/domain/rules";
+import { jurisdictionRulesSchema } from "@/lib/domain/rule-schema";
+
+export const runtime = "nodejs";
+
+const schema = z.object({
+  structureJurisdiction: z.enum(["AURORA", "BOREAL"]),
+  beneficiaryJurisdiction: z.enum(["AURORA", "BOREAL"]),
+  beneficiaryAge: z.number().int().min(0).max(130),
+  documents: z.object({
+    deathCertificate: z.boolean(),
+    identity: z.boolean(),
+    relationship: z.boolean(),
+    guardianOrCustodian: z.boolean(),
+  }),
+  confirmations: z.array(z.object({
+    witnessId: z.string().min(1).max(128),
+    confirmed: z.boolean(),
+  })).max(100),
+  contested: z.boolean(),
+  analystApproved: z.boolean(),
+  approvedCustodian: z.boolean(),
 });
-export async function POST(request:Request){const body=await request.json().catch(()=>null);const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Dados inválidos",details:parsed.error.flatten()},{status:400});return NextResponse.json({disclaimer:"Parecer didático baseado exclusivamente nas regras fictícias do LEGADO.",opinion:evaluateCompliance(parsed.data)});}
+
+export async function POST(request: Request) {
+  const user = await requireAppUser();
+  if (!user) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+
+  const body = await request.json().catch(() => null);
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Dados inválidos.", details: parsed.error.flatten() }, { status: 400 });
+  }
+
+  const now = new Date();
+  const findActiveRule = (code: "AURORA" | "BOREAL") => prisma.ruleVersion.findFirst({
+    where: {
+      jurisdiction: { code },
+      effectiveAt: { lte: now },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
+    orderBy: { effectiveAt: "desc" },
+  });
+
+  const [structureVersion, beneficiaryVersion] = await Promise.all([
+    findActiveRule(parsed.data.structureJurisdiction),
+    findActiveRule(parsed.data.beneficiaryJurisdiction),
+  ]);
+
+  if (!structureVersion || !beneficiaryVersion) {
+    return NextResponse.json({ error: "Não há uma versão de regras vigente para uma das jurisdições." }, { status: 503 });
+  }
+
+  const structureRules = jurisdictionRulesSchema.safeParse(structureVersion.rules);
+  const beneficiaryRules = jurisdictionRulesSchema.safeParse(beneficiaryVersion.rules);
+  if (!structureRules.success || !beneficiaryRules.success) {
+    return NextResponse.json({ error: "A configuração de regras vigente é inválida e precisa ser revisada." }, { status: 503 });
+  }
+
+  const opinion = evaluateCompliance(parsed.data, {
+    structure: { version: structureVersion.version, rules: structureRules.data },
+    beneficiary: { version: beneficiaryVersion.version, rules: beneficiaryRules.data },
+  });
+
+  return NextResponse.json({
+    disclaimer: "Parecer demonstrativo baseado exclusivamente em regras fictícias versionadas no banco de dados do LEGADO.",
+    evaluatedAt: now.toISOString(),
+    opinion,
+  });
+}
