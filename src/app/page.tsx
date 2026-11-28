@@ -158,6 +158,10 @@ export default async function HomePage() {
                 <span><strong>Processos sucessórios</strong><small>Acompanhar comunicações e etapas</small></span>
                 <b>→</b>
               </Link>
+              <Link href="/jurisdictions">
+                <span><strong>Regras de jurisdição</strong><small>Consultar versões e requisitos aplicáveis</small></span>
+                <b>→</b>
+              </Link>
               <Link href="/audit">
                 <span><strong>Trilha de auditoria</strong><small>Consultar eventos e integridade</small></span>
                 <b>→</b>
