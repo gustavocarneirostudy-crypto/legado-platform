@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 
 type FormState = { error: string } | null;
+type NeonEmailOtpApi = { emailOtp: { verifyEmail: (credentials: { email: string; otp: string }) => Promise<{ error?: unknown }> } };
 
 const signInSchema = z.object({
   email: z.string().trim().email().max(256),
@@ -67,7 +68,7 @@ export async function verifyEmailAction(_state: FormState, formData: FormData): 
   if (!parsed.success) return { error: "Informe o e-mail cadastrado e o código de seis dígitos." };
 
   try {
-    const { error } = await auth.emailOtp.verifyEmail(parsed.data);
+    const { error } = await (auth as unknown as NeonEmailOtpApi).emailOtp.verifyEmail(parsed.data);
     if (error) return { error: "Código inválido ou expirado. Confira a mensagem recebida e tente novamente." };
   } catch {
     return { error: "Não foi possível verificar o código agora. Tente novamente." };
