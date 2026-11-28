@@ -8,6 +8,7 @@
 - Consultas e alterações de designações são limitadas ao titular associado à conta.
 - Acesso ao portal de testemunha exige correspondência exata entre o e-mail autenticado e o e-mail cadastrado como testemunha ativa.
 - A comunicação de evento é limitada à estrutura para a qual a pessoa está cadastrada como testemunha.
+- A pessoa que abriu o processo não pode confirmar a própria comunicação; confirmações são únicas por testemunha e reivindicação.
 - Validação de entrada com Zod e validação de percentuais no servidor.
 - APIs de avaliação de conformidade e cálculo de resgate exigem sessão e leem a versão vigente das regras no PostgreSQL.
 - As regras são fictícias e a vigência é selecionada por data efetiva e expiração; não há interpretação de legislação real.
