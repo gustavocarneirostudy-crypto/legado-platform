@@ -23,6 +23,13 @@
 - Contestação suspende a execução.
 - Boreal exige revisão humana e custodiante aprovado para não residente.
 
+## Contestação formal e revisão humana
+- Somente usuário com papel `ANALYST` pode assumir uma reivindicação suspensa.
+- Uma reivindicação com revisão `IN_PROGRESS` não pode ser assumida por outro analista.
+- Apenas o analista atribuído pode concluir a revisão.
+- Conclusão `UPHELD` ou `DISMISSED` encerra a contestação e encaminha a reivindicação para `COMPLIANCE_REVIEW`, sem aprovação ou execução automática.
+- O papel `HOLDER`, `BENEFICIARY` ou `AUDITOR` não pode iniciar nem concluir revisão humana.
+
 ## Contestação formal
 - Beneficiário autenticado e com e-mail confirmado consegue contestar somente reivindicação vinculada ao próprio e-mail.
 - Reivindicação fora da janela, com prazo ausente ou prazo expirado não aceita contestação.
