@@ -32,7 +32,3 @@ export function canAssociateBeneficiaryAccount(
 export function isBeneficiaryAccountLinkActive(status: string | null | undefined): boolean {
   return Boolean(status && status !== "REVOKED");
 }
-
-export function canCreateBeneficiaryAccountLink(existingStatus: string | null | undefined): boolean {
-  return existingStatus == null;
-}

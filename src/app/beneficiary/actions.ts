@@ -10,7 +10,7 @@ import { transitionClaim, type ClaimState } from "@/lib/domain/state-machine";
 import { isContestationOpen } from "@/lib/domain/contestation";
 import {
   canAssociateBeneficiaryAccount,
-  canCreateBeneficiaryAccountLink,
+  isBeneficiaryAccountLinkActive,
 } from "@/lib/domain/beneficiary-account-link";
 
 type ActionResult = {
@@ -325,13 +325,13 @@ export async function linkBeneficiaryAccountAction(claimId: string): Promise<Act
         select: { id: true, status: true },
       });
 
-      if (!canCreateBeneficiaryAccountLink(existing?.status)) {
-        if (existing?.status === "REVOKED") {
+      if (existing) {
+        if (!isBeneficiaryAccountLinkActive(existing.status)) {
           return { kind: "REVOKED" as const };
         }
         return {
           kind: "OK" as const,
-          status: existing!.status,
+          status: existing.status,
           alreadyLinked: true,
         };
       }
