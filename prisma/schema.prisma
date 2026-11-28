@@ -1,0 +1,271 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  HOLDER
+  BENEFICIARY
+  WITNESS
+  ANALYST
+  AUDITOR
+}
+
+enum JurisdictionCode {
+  AURORA
+  BOREAL
+}
+
+enum ClaimStatus {
+  REPORTED
+  CONTACT_PENDING
+  DOCUMENTS_PENDING
+  IDENTITY_REVIEW
+  CONFIRMATION_PENDING
+  CONTESTATION_WINDOW
+  SUSPENDED
+  HUMAN_REVIEW
+  COMPLIANCE_REVIEW
+  NEEDS_DOCUMENTS
+  APPROVED
+  REJECTED
+  AWAITING_CHOICE
+  EXECUTION_PENDING
+  EXECUTED
+  CLOSED
+}
+
+enum EvidenceType {
+  DEATH_CERTIFICATE
+  IDENTITY_DOCUMENT
+  RELATIONSHIP_PROOF
+  GUARDIAN_PROOF
+  OTHER
+}
+
+enum ChoiceType {
+  PORTABILITY
+  RESCUE
+}
+
+enum ExecutionStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  BLOCKED
+}
+
+model User {
+  id              String              @id @default(cuid())
+  email           String              @unique
+  name            String
+  role            UserRole
+  createdAt       DateTime            @default(now())
+  holder          Holder?
+  analystOpinions ComplianceOpinion[] @relation("OpinionAnalyst")
+  auditEvents     AuditEvent[]        @relation("AuditActor")
+}
+
+model Holder {
+  id                  String              @id @default(cuid())
+  userId              String              @unique
+  fullName            String
+  structureName       String
+  jurisdiction        JurisdictionCode
+  positionValue       Decimal             @db.Decimal(18, 2)
+  user                User                @relation(fields: [userId], references: [id])
+  designationVersions DesignationVersion[]
+  successionCases     SuccessionCase[]
+  witnesses           TrustedWitness[]
+  createdAt           DateTime            @default(now())
+}
+
+model Beneficiary {
+  id          String                 @id @default(cuid())
+  fullName    String
+  email       String?
+  phone       String?
+  jurisdiction JurisdictionCode
+  dateOfBirth DateTime?
+  allocations BeneficiaryAllocation[]
+  claims      BeneficiaryClaim[]
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+}
+
+model DesignationVersion {
+  id              String                 @id @default(cuid())
+  holderId        String
+  version         Int
+  note            String?
+  active          Boolean                @default(false)
+  createdAt       DateTime               @default(now())
+  activatedAt     DateTime?
+  revokedAt       DateTime?
+  holder          Holder                 @relation(fields: [holderId], references: [id])
+  allocations     BeneficiaryAllocation[]
+  successionCases SuccessionCase[]
+  @@unique([holderId, version])
+}
+
+model BeneficiaryAllocation {
+  id                   String             @id @default(cuid())
+  designationVersionId String
+  beneficiaryId        String
+  percentage           Decimal            @db.Decimal(5, 2)
+  instructions         Json?
+  designationVersion   DesignationVersion @relation(fields: [designationVersionId], references: [id])
+  beneficiary          Beneficiary        @relation(fields: [beneficiaryId], references: [id])
+  @@unique([designationVersionId, beneficiaryId])
+}
+
+model TrustedWitness {
+  id       String         @id @default(cuid())
+  holderId String
+  name     String
+  email    String
+  active   Boolean        @default(true)
+  holder   Holder         @relation(fields: [holderId], references: [id])
+  confirms Confirmation[]
+  @@unique([holderId, email])
+}
+
+model SuccessionCase {
+  id                   String                 @id @default(cuid())
+  holderId             String
+  designationVersionId String
+  status               String                 @default("OPEN")
+  reportedAt           DateTime               @default(now())
+  openedBy             String?
+  holder               Holder                 @relation(fields: [holderId], references: [id])
+  designationVersion   DesignationVersion     @relation(fields: [designationVersionId], references: [id])
+  claims               BeneficiaryClaim[]
+  auditEvents          AuditEvent[]
+  createdAt            DateTime               @default(now())
+}
+
+model BeneficiaryClaim {
+  id                   String              @id @default(cuid())
+  caseId               String
+  beneficiaryId        String
+  percentage           Decimal             @db.Decimal(5, 2)
+  status               ClaimStatus          @default(REPORTED)
+  contestationDeadline DateTime?
+  case                 SuccessionCase       @relation(fields: [caseId], references: [id])
+  beneficiary          Beneficiary          @relation(fields: [beneficiaryId], references: [id])
+  evidence             Evidence[]
+  confirmations        Confirmation[]
+  challenges           Challenge[]
+  opinions             ComplianceOpinion[]
+  choice               BeneficiaryChoice?
+  execution             Execution?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+}
+
+model Evidence {
+  id         String           @id @default(cuid())
+  claimId    String
+  type       EvidenceType
+  storageRef String
+  sha256     String
+  verified   Boolean          @default(false)
+  verifiedAt DateTime?
+  claim      BeneficiaryClaim @relation(fields: [claimId], references: [id])
+  createdAt  DateTime         @default(now())
+}
+
+model Confirmation {
+  id          String           @id @default(cuid())
+  claimId     String
+  witnessId   String
+  confirmedAt DateTime         @default(now())
+  claim       BeneficiaryClaim @relation(fields: [claimId], references: [id])
+  witness     TrustedWitness   @relation(fields: [witnessId], references: [id])
+  @@unique([claimId, witnessId])
+}
+
+model Challenge {
+  id                       String           @id @default(cuid())
+  claimId                  String
+  submittedByBeneficiaryId String?
+  reason                   String
+  status                   String           @default("OPEN")
+  resolvedAt               DateTime?
+  claim                    BeneficiaryClaim @relation(fields: [claimId], references: [id])
+  createdAt                DateTime         @default(now())
+}
+
+model ComplianceOpinion {
+  id           String           @id @default(cuid())
+  claimId      String
+  analystId    String
+  status       String
+  ruleVersions String[]
+  reasons      Json
+  reviewedAt   DateTime         @default(now())
+  claim        BeneficiaryClaim @relation(fields: [claimId], references: [id])
+  analyst      User             @relation("OpinionAnalyst", fields: [analystId], references: [id])
+}
+
+model BeneficiaryChoice {
+  id            String           @id @default(cuid())
+  claimId       String           @unique
+  type          ChoiceType
+  grossAmount   Decimal          @db.Decimal(18, 2)
+  penaltyRate   Decimal          @db.Decimal(6, 5)
+  penaltyAmount Decimal          @db.Decimal(18, 2)
+  netAmount     Decimal          @db.Decimal(18, 2)
+  currency      String           @default("BRL")
+  selectedAt    DateTime         @default(now())
+  claim         BeneficiaryClaim @relation(fields: [claimId], references: [id])
+}
+
+model Execution {
+  id             String           @id @default(cuid())
+  claimId        String           @unique
+  idempotencyKey String           @unique
+  status         ExecutionStatus  @default(PENDING)
+  destinationRef String?
+  executedAt     DateTime?
+  claim          BeneficiaryClaim @relation(fields: [claimId], references: [id])
+}
+
+model Jurisdiction {
+  id           String           @id @default(cuid())
+  code         JurisdictionCode @unique
+  name         String
+  ruleVersions RuleVersion[]
+}
+
+model RuleVersion {
+  id             String       @id @default(cuid())
+  jurisdictionId String
+  version        String
+  rules          Json
+  effectiveAt    DateTime
+  expiresAt      DateTime?
+  jurisdiction   Jurisdiction @relation(fields: [jurisdictionId], references: [id])
+  @@unique([jurisdictionId, version])
+}
+
+model AuditEvent {
+  id            String         @id @default(cuid())
+  caseId        String
+  actorId       String?
+  action        String
+  previousState String?
+  newState      String?
+  ruleVersion   String?
+  payload       Json?
+  previousHash  String?
+  hash          String
+  createdAt     DateTime       @default(now())
+  case          SuccessionCase @relation(fields: [caseId], references: [id])
+  actor         User?          @relation("AuditActor", fields: [actorId], references: [id])
+  @@index([caseId, createdAt])
+}
