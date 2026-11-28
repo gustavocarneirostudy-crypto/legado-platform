@@ -43,6 +43,11 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 
 ## Portal do beneficiário
 
+- O seletor `/access` mostra somente contextos inferidos de uma estrutura do próprio usuário, de reivindicações associadas ao e-mail autenticado ou de convites de testemunha ativos.
+- Contas com mais de um vínculo podem escolher o portal sem converter um vínculo em permissão para outro.
+- A ação de contato exige sessão e e-mail confirmado, bloqueia a reivindicação em transação, confere novamente a associação exata do e-mail e só permite a transição `REPORTED → CONTACT_PENDING`.
+- A solicitação de contato é idempotente em `CONTACT_PENDING` e gera evento de auditoria sem incluir documentos ou dados patrimoniais no payload.
+
 - A consulta exige sessão autenticada e endereço de e-mail confirmado pelo fluxo OTP.
 - O servidor retorna somente reivindicações associadas ao e-mail exato da conta autenticada e com processo não encerrado.
 - A página não permite busca por nome, CPF, número de processo ou patrimônio.
