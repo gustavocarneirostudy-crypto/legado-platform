@@ -8,7 +8,10 @@ import { prisma } from "@/lib/prisma";
 import { appendAuditEvent } from "@/lib/audit/append-event";
 import { transitionClaim, type ClaimState } from "@/lib/domain/state-machine";
 import { isContestationOpen } from "@/lib/domain/contestation";
-import { canAssociateBeneficiaryAccount } from "@/lib/domain/beneficiary-account-link";
+import {
+  canAssociateBeneficiaryAccount,
+  canCreateBeneficiaryAccountLink,
+} from "@/lib/domain/beneficiary-account-link";
 
 type ActionResult = {
   ok: boolean;
@@ -322,14 +325,13 @@ export async function linkBeneficiaryAccountAction(claimId: string): Promise<Act
         select: { id: true, status: true },
       });
 
-      if (existing?.status === "REVOKED") {
-        return { kind: "REVOKED" as const };
-      }
-
-      if (existing) {
+      if (!canCreateBeneficiaryAccountLink(existing?.status)) {
+        if (existing?.status === "REVOKED") {
+          return { kind: "REVOKED" as const };
+        }
         return {
           kind: "OK" as const,
-          status: existing.status,
+          status: existing!.status,
           alreadyLinked: true,
         };
       }

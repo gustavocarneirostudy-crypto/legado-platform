@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { canAssociateBeneficiaryAccount } from "@/lib/domain/beneficiary-account-link";
+import {
+  canAssociateBeneficiaryAccount,
+  canCreateBeneficiaryAccountLink,
+  isBeneficiaryAccountLinkActive,
+} from "@/lib/domain/beneficiary-account-link";
 
 const eligible = {
   accountEmail: "beneficiario@example.test",
@@ -46,16 +50,14 @@ describe("beneficiary account association", () => {
 
 
 describe("beneficiary account link lifecycle", () => {
-  it("treats only non-revoked persisted links as active", async () => {
-    const { isBeneficiaryAccountLinkActive } = await import("@/lib/domain/beneficiary-account-link");
+  it("treats only non-revoked persisted links as active", () => {
     expect(isBeneficiaryAccountLinkActive("EMAIL_CONFIRMED")).toBe(true);
     expect(isBeneficiaryAccountLinkActive("IDENTITY_PENDING")).toBe(true);
     expect(isBeneficiaryAccountLinkActive("REVOKED")).toBe(false);
     expect(isBeneficiaryAccountLinkActive(null)).toBe(false);
   });
 
-  it("allows self-service creation only when no previous link exists", async () => {
-    const { canCreateBeneficiaryAccountLink } = await import("@/lib/domain/beneficiary-account-link");
+  it("allows self-service creation only when no previous link exists", () => {
     expect(canCreateBeneficiaryAccountLink(null)).toBe(true);
     expect(canCreateBeneficiaryAccountLink("EMAIL_CONFIRMED")).toBe(false);
     expect(canCreateBeneficiaryAccountLink("REVOKED")).toBe(false);
