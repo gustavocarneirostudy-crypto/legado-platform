@@ -1,23 +1,59 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { calculateRescue, getPenaltyRate } from "@/lib/domain/money";
+import { prisma } from "@/lib/prisma";
+import { requireAppUser } from "@/lib/auth/require-app-user";
+import { calculateRescue, getPenaltyRateFromSchedule } from "@/lib/domain/money";
+import { jurisdictionRulesSchema } from "@/lib/domain/rule-schema";
+
+export const runtime = "nodejs";
 
 const schema = z.object({
   jurisdiction: z.enum(["AURORA", "BOREAL"]),
-  grossAmount: z.number().finite().nonnegative(),
-  monthsHeld: z.number().int().nonnegative(),
+  grossAmount: z.number().finite().nonnegative().max(1_000_000_000_000),
+  monthsHeld: z.number().int().nonnegative().max(1200),
   matured: z.boolean().optional().default(false),
 });
 
 export async function POST(request: Request) {
+  const user = await requireAppUser();
+  if (!user) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Dados inválidos", details: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json({ error: "Dados inválidos.", details: parsed.error.flatten() }, { status: 400 });
   }
-  const penaltyRate = getPenaltyRate(parsed.data.jurisdiction, parsed.data.monthsHeld, parsed.data.matured);
+
+  const now = new Date();
+  const ruleVersion = await prisma.ruleVersion.findFirst({
+    where: {
+      jurisdiction: { code: parsed.data.jurisdiction },
+      effectiveAt: { lte: now },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
+    orderBy: { effectiveAt: "desc" },
+  });
+
+  if (!ruleVersion) {
+    return NextResponse.json({ error: "Não há uma versão de regras vigente para esta jurisdição." }, { status: 503 });
+  }
+
+  const parsedRules = jurisdictionRulesSchema.safeParse(ruleVersion.rules);
+  if (!parsedRules.success || !parsedRules.data.rescuePenalty) {
+    return NextResponse.json({ error: "A tabela de penalidades desta jurisdição não está configurada corretamente." }, { status: 503 });
+  }
+
+  const penaltyRate = getPenaltyRateFromSchedule(
+    parsedRules.data.rescuePenalty,
+    parsed.data.monthsHeld,
+    parsed.data.matured,
+  );
+
   return NextResponse.json({
-    disclaimer: "Cálculo demonstrativo com taxas fictícias. Não representa produto ou taxa real.",
+    disclaimer: "Cálculo demonstrativo com regras fictícias versionadas. Não representa produto, taxa ou aconselhamento financeiro real.",
+    jurisdiction: parsed.data.jurisdiction,
+    ruleVersion: ruleVersion.version,
+    evaluatedAt: now.toISOString(),
     ...calculateRescue(parsed.data.grossAmount, penaltyRate),
   });
 }
