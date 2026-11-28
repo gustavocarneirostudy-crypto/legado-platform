@@ -77,7 +77,7 @@ async function findAuthorizedClaim(
     'WHERE bc.id = $1 ' +
     "AND bal.status::text IN ('EMAIL_CONFIRMED', 'IDENTITY_PENDING', 'IDENTITY_VERIFIED') " +
     "AND LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = $3 " +
-    'FOR UPDATE OF bc, sc',
+    'FOR UPDATE OF bc, sc, bal, ba, b',
     claimId,
     userId,
     user.email.trim().toLowerCase(),

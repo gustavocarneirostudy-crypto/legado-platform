@@ -151,7 +151,7 @@ export async function POST(request: Request) {
       if (
         evidence.scanLeaseId !== payload.leaseId ||
         !evidence.scanLeaseUntil ||
-        evidence.scanLeaseUntil.getTime() < now
+        evidence.scanLeaseUntil.getTime() <= now
       ) {
         return { kind: "LEASE_INVALID" as const };
       }
