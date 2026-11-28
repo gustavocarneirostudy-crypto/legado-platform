@@ -1,5 +1,14 @@
 # Plano de testes — LEGADO 0.1
 
+## Acesso multi-contexto e portal do beneficiário
+- Conta sem estrutura e sem vínculos segue para o cadastro de titular.
+- Conta com vínculo de beneficiário pode escolher o portal do beneficiário ou iniciar uma estrutura própria como titular.
+- Conta com convite de testemunha vê o portal da testemunha; nenhum portal é mostrado sem vínculo correspondente.
+- Conta com múltiplos vínculos consegue alternar contexto sem misturar permissões.
+- Solicitação de contato do beneficiário exige sessão e e-mail confirmado, valida a associação exata e registra `REPORTED → CONTACT_PENDING`.
+- Repetir solicitação em `CONTACT_PENDING` é idempotente; estados posteriores não podem ser regredidos.
+- Solicitação de contato não comprova identidade, parentesco, óbito nem autoriza movimentação de ativos.
+
 ## Designações
 - Percentuais totalizam exatamente 100%.
 - Soma abaixo ou acima de 100% é rejeitada.
