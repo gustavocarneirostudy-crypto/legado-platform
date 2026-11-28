@@ -1,11 +1,7 @@
 import "dotenv/config";
-import { PrismaClient, JurisdictionCode } from "../src/generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient, JurisdictionCode } from "@prisma/client";
 
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL ?? "postgresql://demo:demo@127.0.0.1:5432/legado",
-});
-const prisma = new PrismaClient({ adapter });
+const prisma = new PrismaClient();
 
 async function main() {
   await prisma.jurisdiction.upsert({

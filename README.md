@@ -11,16 +11,16 @@
 - Motor determinístico de regras versionadas.
 - Máquina de estados para solicitações sucessórias.
 - Simulação de portabilidade e resgate.
-- Esquema PostgreSQL/Prisma 7.
+- Esquema PostgreSQL/Prisma 6.
 - Testes unitários para regras, transições e cálculos.
 
 ## Stack
 
-Next.js, React, TypeScript, PostgreSQL, Prisma ORM 7, Zod e Vitest.
+Next.js 16, React 19, TypeScript, PostgreSQL, Prisma ORM 6, Zod e Vitest.
 
 ## Requisitos
 
-- Node.js 20.19+
+- Node.js 20.9+
 - npm 10+
 - PostgreSQL 15+ (necessário para persistência; a demonstração visual usa dados sintéticos locais)
 
