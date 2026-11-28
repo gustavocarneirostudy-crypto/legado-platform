@@ -21,11 +21,12 @@ export async function appendAuditEvent(
 
   const previous = await tx.auditEvent.findFirst({
     where: { actorId: input.actorId },
-    orderBy: { createdAt: "desc" },
-    select: { hash: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { hash: true, createdAt: true },
   });
 
-  const createdAt = new Date();
+  // Keep each actor's chain strictly ordered even when two writes happen in the same millisecond.
+  const createdAt = new Date(Math.max(Date.now(), (previous?.createdAt.getTime() ?? 0) + 1));
   const entry = hashAuditEntry({
     id: randomUUID(),
     actor: input.actorId,
