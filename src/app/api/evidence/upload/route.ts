@@ -99,7 +99,7 @@ function parseJson(value: string | null | undefined): unknown {
 
 async function deletePrivateBlob(pathname: string): Promise<void> {
   try {
-    await del(pathname, { access: "private" });
+    await del(pathname);
   } catch {
     // An orphaned object remains private and is not referenced by the database.
   }
