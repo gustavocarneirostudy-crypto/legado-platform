@@ -29,3 +29,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        env:
+          DATABASE_URL: postgresql://demo:demo@127.0.0.1:5432/legado
+          DIRECT_URL: postgresql://demo:demo@127.0.0.1:5432/legado
+          NEON_AUTH_BASE_URL: https://auth.invalid/legado/auth
+          NEON_AUTH_COOKIE_SECRET: ci-only-secret-with-more-than-thirty-two-characters-long
