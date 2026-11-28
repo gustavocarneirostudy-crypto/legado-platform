@@ -37,6 +37,7 @@ export async function GET(_request: Request, context: RouteContext) {
       id: evidenceId,
       status: "PENDING_REVIEW",
       scanStatus: "CLEAN",
+      storageProvider: "VERCEL_BLOB",
       claim: { case: { status: { not: "CLOSED" } } },
     },
     select: {

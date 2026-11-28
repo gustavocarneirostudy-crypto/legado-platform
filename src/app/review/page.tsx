@@ -83,7 +83,7 @@ export default async function HumanReviewPage() {
         select: { analystId: true },
       },
     },
-  }), prisma.evidence.count({ where: { status: "PENDING_REVIEW", scanStatus: "CLEAN" } })]);
+  }), prisma.evidence.count({ where: { status: "PENDING_REVIEW", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" } })]);
 
   return (
     <main className="auth-shell">

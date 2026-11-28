@@ -46,7 +46,7 @@ export default async function EvidenceReviewPage() {
 
   const [evidence, storageReady] = await Promise.all([
     prisma.evidence.findMany({
-      where: { status: "PENDING_REVIEW", scanStatus: "CLEAN" },
+      where: { status: "PENDING_REVIEW", scanStatus: "CLEAN", storageProvider: "VERCEL_BLOB" },
       orderBy: { createdAt: "asc" },
       take: 50,
       select: {
