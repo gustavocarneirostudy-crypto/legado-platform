@@ -221,7 +221,7 @@ model Evidence {
   claimId           String
   type              EvidenceType
   /// Opaque private object key only; never store a public or presigned URL here.
-  storageRef        String
+  storageRef        String                  @unique
   storageProvider   EvidenceStorageProvider?
   sha256            String
   contentType       String?

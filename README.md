@@ -4,7 +4,7 @@
 
 > Projeto educacional do desafio D-6. Aurora e Boreal são jurisdições inteiramente fictícias. Nenhuma operação movimenta dinheiro ou representa aconselhamento jurídico.
 
-## Versão 0.4
+## Versão 0.5
 
 - Workspace real do titular, conectado ao PostgreSQL.
 - Dashboard sintético anterior preservado em /demo.
@@ -31,7 +31,7 @@
 
 ## Stack
 
-Next.js 16, React 19, TypeScript, PostgreSQL 17 (Neon), Prisma ORM 6, Neon Managed Better Auth, Zod e Vitest.
+Next.js 16, React 19, TypeScript, PostgreSQL 17 (Neon), Prisma ORM 6, Neon Managed Better Auth, Vercel Blob privado, Zod e Vitest.
 
 ## Requisitos
 
@@ -76,6 +76,7 @@ npm run db:seed
 - /witness — portal da testemunha e comunicação de possível falecimento.
 - /cases — consulta de processos sucessórios e contestações abertas.
 - /review — fila de revisão humana, exclusiva para contas com papel ANALYST atribuído por administrador.
+- /review/evidence — fila de documentos com varredura limpa, visualização protegida e revisão documental por analista.
 - /jurisdictions — consulta das regras fictícias vigentes e suas versões.
 - /audit — consulta da trilha de auditoria e verificação das cadeias.
 - /demo — dashboard sintético original, apenas para demonstração.
@@ -105,7 +106,7 @@ npm run db:seed
 - A solicitação de contato do beneficiário apenas avança sua reivindicação de REPORTED para CONTACT_PENDING e gera auditoria; não envia documentos, não comprova identidade e não autoriza transferência.
 - A contestação só pode ser aberta durante uma janela válida e suspende a reivindicação contestada; não decide seu mérito.
 - O painel /review exige papel ANALYST e registra uma conclusão factual atribuída; a conclusão apenas encaminha para conformidade, sem aprovar direitos ou liberar ativos.
-- A associação da conta por e-mail está implementada, mas ainda não há upload privado de documentos, KYC/IDV, biometria, assinatura qualificada ou notificação transacional por e-mail. O fluxo de recebimento documental e verificação de identidade ainda depende de armazenamento privado e fornecedor especializado; o painel humano atende apenas contestações já abertas.
+- A associação da conta por e-mail não equivale à verificação de identidade. O upload privado e a revisão documental estão implementados no código, mas dependem de Blob privado conectado ao projeto LEGADO correto e de scanner antimalware real. Sem essas configurações, o endpoint retorna 503 e nenhum arquivo sai da quarentena. KYC/IDV, biometria, comprovação de parentesco, assinatura qualificada e notificação transacional ainda não estão integrados.
 - O dashboard /demo usa dados sintéticos e perfis ilustrativos.
 - Aurora e Boreal são regras fictícias; o motor não interpreta leis reais.
 - Não há transferência financeira real.

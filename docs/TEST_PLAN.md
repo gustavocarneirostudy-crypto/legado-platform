@@ -79,7 +79,7 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Somente `ANALYST` pode revisar evidência em `PENDING_REVIEW/CLEAN`.
 - Aprovação humana move para `VERIFIED/CLEAN`; rejeição move para `REJECTED/CLEAN`.
 - Estados finais não podem receber segunda decisão.
-- Nenhuma URL pública/pré-assinada deve ser gravada em `storageRef), logs ou auditoria.
+- Nenhuma URL pública/pré-assinada deve ser gravada em `storageRef`, logs ou auditoria.
 - Sem provedor privado e scanner configurados, o sistema não recebe nem disponibiliza arquivos.
 
 
@@ -91,3 +91,18 @@ O workflow GitHub Actions executa geração/validação do Prisma Client, audito
 - Garantir idempotência por providerEventId; reutilização do mesmo ID com dados diferentes deve retornar conflito.
 - Resultado CLEAN move apenas evidência em quarentena para revisão pendente; INFECTED rejeita; ERROR mantém quarentena.
 - O callback nunca define verified=true e não permite revisão humana nem transferência.
+
+
+## Upload privado e revisão documental
+- Rejeitar upload sem sessão, e-mail confirmado ou vínculo ativo com a reivindicação.
+- Rejeitar reivindicação fora dos estados CONTACT_PENDING, DOCUMENTS_PENDING, IDENTITY_REVIEW e NEEDS_DOCUMENTS.
+- Rejeitar origem diferente da origem da aplicação na emissão de URL presigned.
+- Rejeitar pathname fora da pasta do claim, nome não UUID, extensão incompatível ou tentativa de sobrescrita.
+- Rejeitar MIME types fora de PDF/JPEG/PNG e arquivos acima de 10 MB.
+- Conferir assinatura binária do arquivo e calcular SHA-256 no servidor após upload privado.
+- Criar evidência somente em QUARANTINED/PENDING; callback duplicado não cria registro nem auditoria duplicada.
+- Se o vínculo for revogado entre emissão do token e callback, apagar o objeto privado e não criar evidência.
+- Visualização só para ANALYST e apenas em PENDING_REVIEW/CLEAN; visualização deve gerar auditoria e resposta no-store.
+- Revisão só pode ser concluída por ANALYST; a aprovação apenas encaminha para verificação de identidade/parentesco separada.
+- Usuário não pode marcar o próprio arquivo como limpo, verificado ou aprovado.
+- Sem Blob privado e chave de callback, o endpoint retorna 503; sem scanner real, nenhum documento sai da quarentena.

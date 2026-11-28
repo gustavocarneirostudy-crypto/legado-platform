@@ -9,6 +9,8 @@ import { isBeneficiaryAccountLinkActive } from "@/lib/domain/beneficiary-account
 import { ClaimContactRequest } from "./ClaimContactRequest";
 import { ClaimChallengeForm } from "./ClaimChallengeForm";
 import { ClaimIdentityLink } from "./ClaimIdentityLink";
+import { ClaimEvidenceUpload } from "./ClaimEvidenceUpload";
+import { isPrivateEvidenceStorageConfigured } from "@/lib/storage/vercel-blob";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +64,7 @@ export default async function BeneficiaryPortalPage() {
   }
 
   const user = await ensureAppUser(session.user);
+  const evidenceStorageReady = isPrivateEvidenceStorageConfigured();
   type PortalClaimRow = {
     id: string;
     percentage: string;
@@ -173,6 +176,11 @@ export default async function BeneficiaryPortalPage() {
                       </div>
                       <ClaimIdentityLink claimId={claim.id} initialStatus={claim.accountLinkStatus} />
                       <ClaimContactRequest claimId={claim.id} initialStatus={claim.status} />
+                      <ClaimEvidenceUpload
+                        claimId={claim.id}
+                        claimStatus={claim.status}
+                        storageReady={evidenceStorageReady}
+                      />
                       <ClaimChallengeForm
                         claimId={claim.id}
                         initialStatus={claim.status}
@@ -196,7 +204,7 @@ export default async function BeneficiaryPortalPage() {
 
         <section className="beneficiary-portal-limits">
           <strong>O que ainda não está habilitado</strong>
-          <p>Este protótipo permite associar uma conta ao registro por e-mail confirmado, mas isso não comprova identidade civil, parentesco ou representação legal. Ainda não recebe arquivos nem valida documentos: o envio privado depende da integração de armazenamento seguro e de verificação especializada.</p>
+          <p>Este protótipo permite associar uma conta ao registro por e-mail confirmado. O envio de documentos só é habilitado quando um Blob privado estiver conectado; os arquivos permanecem em quarentena até a varredura antimalware. O envio não comprova identidade civil, parentesco ou representação legal.</p>
           <p>O protótipo não realiza reconhecimento facial, não valida certidões, não emite parecer jurídico e não transfere ativos. A escolha entre portabilidade e resgate só poderá ser disponibilizada após as verificações documentais, jurídicas e humanas.</p>
           <p>Beneficiários menores ou pessoas representadas precisam de procedimento próprio de comprovação do responsável legal; não crie uma conta em nome de outra pessoa para contornar essa etapa.</p>
         </section>

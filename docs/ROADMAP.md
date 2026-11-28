@@ -64,8 +64,8 @@
 A associação implementada nesta versão depende de sessão autenticada, e-mail confirmado e correspondência exata com o snapshot da designação. Ela não comprova identidade civil, parentesco, tutela ou direito sucessório. Nenhum arquivo é recebido ou armazenado nesta etapa.
 
 
-### Infraestrutura documental — bloqueio identificado
-O Object Storage do projeto Neon não está disponível na região atual `aws-sa-east-1`. O recebimento de documentos permanece desabilitado até provisionar um armazenamento privado compatível, configurar segredos no ambiente correto e integrar varredura antimalware. Vercel Blob privado em `gru1` é uma alternativa a avaliar; nenhum bucket foi criado nesta etapa.
+### Infraestrutura documental — integração de código preparada
+O Object Storage do projeto Neon não está disponível na região atual `aws-sa-east-1`. O código agora usa Vercel Private Blob com upload presigned, validação de origem, autorização do vínculo ativo, limite de 10 MB, conferência de assinatura MIME e hash SHA-256 no servidor. O armazenamento continua bloqueado até criar/conectar um Blob privado ao projeto LEGADO correto e disponibilizar OIDC e chave pública de webhook. Nenhum store foi criado porque a conexão Vercel disponível não lista o projeto LEGADO.
 
 
 ### Ciclo de evidências — base de dados e regras preparado
@@ -73,8 +73,11 @@ O Object Storage do projeto Neon não está disponível na região atual `aws-sa
 - [concluído] Estado separado de varredura antimalware, com falha mantendo o arquivo em quarentena.
 - [concluído] Regras puras que impedem revisão antes de scan limpo e restringem decisão ao papel ANALYST.
 - [concluído] Metadados para hash, MIME type, tamanho, provedor, remetente e revisor; sem guardar nome original do arquivo.
-- [pendente] Provedor de armazenamento privado, URLs assinadas de curta duração, visualização autenticada e varredura antimalware real.
-- [pendente] Ações transacionais de aprovação/rejeição integradas ao painel do analista, após a visualização segura estar disponível.
+- [concluído no código] Upload direto para Vercel Blob privado com URL presigned curta, autorização por vínculo ativo, hash SHA-256, verificação de assinatura de arquivo e registro em quarentena.
+- [concluído no código] Visualização protegida para ANALYST apenas quando o documento estiver em PENDING_REVIEW/CLEAN; acesso gera auditoria.
+- [concluído no código] Painel documental com ações transacionais de aprovação/rejeição e códigos fechados de revisão.
+- [pendente] Criar Blob privado no projeto Vercel LEGADO correto e conectar variáveis OIDC/BLOB_WEBHOOK_PUBLIC_KEY.
+- [pendente] Conectar scanner antimalware real; sem ele os arquivos permanecem em quarentena e não entram na fila humana.
 - [pendente] Migração de dados legados de evidências, se houver registros criados fora do fluxo novo.
 
 A tabela Evidence estava vazia no banco principal quando esta etapa foi iniciada. O schema continua mantendo os campos legados `verified/verifiedAt` por compatibilidade, mas os novos fluxos devem usar somente `status/scanStatus`.

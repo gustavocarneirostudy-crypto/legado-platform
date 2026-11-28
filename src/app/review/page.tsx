@@ -38,7 +38,7 @@ export default async function HumanReviewPage() {
     );
   }
 
-  const claims = await prisma.beneficiaryClaim.findMany({
+  const [claims, pendingEvidenceCount] = await Promise.all([prisma.beneficiaryClaim.findMany({
     where: {
       status: { in: ["SUSPENDED", "HUMAN_REVIEW"] },
       challenges: { some: { status: "OPEN" } },
@@ -83,7 +83,7 @@ export default async function HumanReviewPage() {
         select: { analystId: true },
       },
     },
-  });
+  }), prisma.evidence.count({ where: { status: "PENDING_REVIEW", scanStatus: "CLEAN" } })]);
 
   return (
     <main className="auth-shell">
@@ -96,6 +96,13 @@ export default async function HumanReviewPage() {
           <span className="eyebrow">PAINEL OPERACIONAL · ANALISTA</span>
           <h1>Revisão humana</h1>
           <p>Analise contestações abertas, registre uma conclusão factual e encaminhe a reivindicação para conformidade. Nenhuma decisão desta tela autoriza transferência.</p>
+        </div>
+
+        <div className="review-module-links">
+          <Link className="review-module-link" href="/review/evidence">
+            <span><strong>Fila documental</strong><small>Documentos com varredura limpa aguardando inspeção humana</small></span>
+            <b>{pendingEvidenceCount}</b>
+          </Link>
         </div>
 
         {claims.length === 0 ? (
@@ -144,6 +151,7 @@ export default async function HumanReviewPage() {
         )}
 
         <div className="beneficiary-portal-footer">
+          <Link href="/review/evidence">Revisão documental</Link>
           <Link href="/cases">Consultar processos</Link>
           <Link href="/">Voltar ao painel</Link>
           <form action={signOutAction}>

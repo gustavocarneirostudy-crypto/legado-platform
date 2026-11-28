@@ -101,3 +101,15 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - Eventos repetidos são idempotentes; reutilização do mesmo ID com conteúdo diferente é rejeitada.
 - Cada resultado é registrado em `EvidenceScanEvent`. Essa tabela é histórico de aplicação, não armazenamento WORM nem prova independente de integridade.
 - Sem `EVIDENCE_SCANNER_WEBHOOK_SECRET`, o endpoint responde 503. Nenhum scanner externo está conectado e nenhum arquivo pode ser enviado nesta etapa.
+
+
+## Upload e revisão de evidências — implementação de código
+- O endpoint `POST /api/evidence/upload` usa `handleUploadPresigned` do Vercel Blob e só emite URLs para operações PUT privadas após autenticação e autorização do vínculo ativo do beneficiário.
+- O token de upload é limitado ao pathname de um único documento, ao MIME type permitido, a 10 MB e a uma validade de cinco minutos. A rota exige origem igual à origem da aplicação para a emissão do URL.
+- O pathname é opaco e gerado com UUID dentro da pasta do processo; o nome original do arquivo não é persistido.
+- No callback assinado do Vercel Blob, o servidor revalida o vínculo, lê o objeto privado, confere tamanho, MIME type e assinatura binária de PDF/JPEG/PNG, calcula SHA-256 e só então cria a evidência em `QUARANTINED/PENDING`.
+- O banco guarda somente o pathname privado em `storageRef`, com unicidade; nunca guarda URL pública, URL presigned ou token.
+- A rota de visualização só entrega arquivos em `PENDING_REVIEW/CLEAN` a contas com papel `ANALYST`; a resposta usa no-store, nosniff e CSP sandbox. Cada visualização gera evento de auditoria.
+- O painel `/review/evidence` permite aceitar o arquivo apenas para a etapa seguinte de verificação ou rejeitá-lo por códigos fechados. A aprovação não altera o estado de identidade do beneficiário nem comprova parentesco, tutela ou direito sucessório.
+- O código falha fechado enquanto o Blob privado não estiver conectado ao projeto correto e a chave pública do callback não estiver configurada.
+- A conexão Vercel disponível nesta sessão lista outro projeto, não o projeto LEGADO; nenhum armazenamento foi criado ou conectado. O scanner externo também não está conectado. Portanto, não envie documentos reais: mesmo com o endpoint implementado, os arquivos não avançam da quarentena sem scanner real.
