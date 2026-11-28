@@ -110,7 +110,7 @@ export async function POST(request: Request) {
         },
       });
 
-      const allocations = [];
+      const allocations: Prisma.BeneficiaryAllocationGetPayload<{ include: { beneficiary: true } }>[] = [];
       for (const item of parsed.data.beneficiaries) {
         const beneficiary = await tx.beneficiary.create({
           data: {
