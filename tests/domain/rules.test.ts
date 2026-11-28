@@ -96,6 +96,8 @@ describe("evaluateCompliance", () => {
     const result = evaluateCompliance(base, context);
     expect(result.ruleVersions).toEqual(["AURORA-2027.1", "BOREAL-2027.2"]);
     expect(result.requiredConfirmations).toBe(3);
+    expect(result.requiredTrustedWitnessPool).toBe(4);
+    expect(result.contestationDays).toBe(20);
     expect(result.status).toBe("NEEDS_DOCUMENTS");
   });
 
@@ -113,16 +115,7 @@ describe("evaluateCompliance", () => {
     expect(result.permittedDestinations).toEqual(["PORTABILITY"]);
   });
 
-  it("limita o destino quando a regra não permite recebimento direto", () => {
-    const result = evaluateCompliance({
-      ...base,
-      confirmations: [
-        { witnessId: "w1", confirmed: true },
-        { witnessId: "w2", confirmed: true },
-        { witnessId: "w3", confirmed: true },
-      ],
-      analystApproved: true,
-    }, context);
-    expect(result.permittedDestinations).toEqual(["PORTABILITY"]);
+  it("permite portabilidade e resgate quando as regras autorizam recebimento direto", () => {
+    expect(evaluateCompliance(base).permittedDestinations).toEqual(["PORTABILITY", "RESCUE"]);
   });
 });
