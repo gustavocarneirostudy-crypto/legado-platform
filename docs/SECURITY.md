@@ -9,6 +9,8 @@
 - Acesso ao portal de testemunha exige correspondência exata entre o e-mail autenticado e o e-mail cadastrado como testemunha ativa.
 - A comunicação de evento é limitada à estrutura para a qual a pessoa está cadastrada como testemunha.
 - Validação de entrada com Zod e validação de percentuais no servidor.
+- APIs de avaliação de conformidade e cálculo de resgate exigem sessão e leem a versão vigente das regras no PostgreSQL.
+- As regras são fictícias e a vigência é selecionada por data efetiva e expiração; não há interpretação de legislação real.
 - Identidade de beneficiários reaproveitada apenas quando a correspondência é suficientemente inequívoca; os dados de cada versão são preservados em snapshots.
 - Conexão PostgreSQL via Prisma; URL pooled para runtime e URL direta para migrations.
 - Eventos de auditoria encadeados por SHA-256. O hash cobre ator, ação, caso, estados, versão da regra, payload e hash anterior.
