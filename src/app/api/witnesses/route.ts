@@ -6,6 +6,8 @@ import { appendAuditEvent } from "@/lib/audit/append-event";
 
 export const runtime = "nodejs";
 
+class ActiveWitnessAlreadyExistsError extends Error {}
+
 const schema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(256),
@@ -46,14 +48,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const existing = await prisma.trustedWitness.findUnique({
-      where: { holderId_email: { holderId: holder.id, email } },
-    });
-    if (existing?.active) {
-      return NextResponse.json({ error: "Este e-mail já está cadastrado como testemunha ativa." }, { status: 409 });
-    }
-
     const witness = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${holder.id}))`;
+
+      const existing = await tx.trustedWitness.findUnique({
+        where: { holderId_email: { holderId: holder.id, email } },
+      });
+      if (existing?.active) throw new ActiveWitnessAlreadyExistsError();
+
       const saved = existing
         ? await tx.trustedWitness.update({
             where: { id: existing.id },
@@ -81,7 +83,10 @@ export async function POST(request: Request) {
     return NextResponse.json({
       witness: { id: witness.id, name: witness.name, email: witness.email, active: witness.active },
     }, { status: 201 });
-  } catch {
+  } catch (error) {
+    if (error instanceof ActiveWitnessAlreadyExistsError) {
+      return NextResponse.json({ error: "Este e-mail já está cadastrado como testemunha ativa." }, { status: 409 });
+    }
     return NextResponse.json({ error: "Não foi possível cadastrar a testemunha." }, { status: 500 });
   }
 }
