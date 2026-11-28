@@ -83,6 +83,7 @@ npm run db:seed
 - DELETE /api/witnesses/:witnessId — desativação de testemunha.
 - GET /api/witness/assignments — estruturas associadas ao e-mail verificado.
 - POST /api/witness/report — comunicação de possível falecimento e abertura do processo.
+- POST /api/witness/confirm — confirmação independente, sem permitir que o comunicante confirme o próprio evento.
 - POST /api/witness/confirm — confirmação independente vinculada a todas as reivindicações do processo.
 - GET /api/jurisdictions — consulta das versões vigentes de regras.
 - POST /api/compliance/evaluate — avaliação demonstrativa com versões vigentes das duas jurisdições.
