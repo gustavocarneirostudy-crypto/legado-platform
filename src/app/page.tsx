@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 import { readBeneficiarySnapshot } from "@/lib/domain/beneficiary-identity";
+import { jurisdictionRulesSchema } from "@/lib/domain/rule-schema";
 import { signOutAction } from "./auth/actions";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,8 @@ export default async function HomePage() {
     redirect("/setup");
   }
 
-  const [activeDesignation, designationVersions, activeWitnesses, activeCases, recentCases, auditCount] =
+  const now = new Date();
+  const [activeDesignation, designationVersions, activeWitnesses, activeCases, recentCases, auditCount, structureRule] =
     await Promise.all([
       prisma.designationVersion.findFirst({
         where: { holderId: holder.id, active: true },
@@ -40,7 +42,22 @@ export default async function HomePage() {
         include: { _count: { select: { claims: true } } },
       }),
       prisma.auditEvent.count({ where: { actorId: user.id } }),
+      prisma.ruleVersion.findFirst({
+        where: {
+          jurisdiction: { code: holder.jurisdiction },
+          effectiveAt: { lte: now },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        },
+        orderBy: [{ effectiveAt: "desc" }, { version: "desc" }],
+      }),
     ]);
+
+  const parsedStructureRules = structureRule
+    ? jurisdictionRulesSchema.safeParse(structureRule.rules)
+    : null;
+  const requiredWitnessPool = parsedStructureRules?.success
+    ? parsedStructureRules.data.trustedWitnessPool
+    : null;
 
   const allocations = (activeDesignation?.allocations ?? []).map((allocation) => {
     const snapshot = readBeneficiarySnapshot(allocation.instructions, {
@@ -94,7 +111,7 @@ export default async function HomePage() {
           <article className="workspace-stat">
             <span>Testemunhas ativas</span>
             <strong>{activeWitnesses}</strong>
-            <small>Contatos de confiança</small>
+            <small>{requiredWitnessPool ? `${requiredWitnessPool} mínimo exigido pela jurisdição` : "Contatos de confiança"}</small>
           </article>
           <article className="workspace-stat">
             <span>Processos em andamento</span>
