@@ -12,7 +12,10 @@ export const config = {
     "/cases/:path*",
     "/jurisdictions/:path*",
     "/audit/:path*",
+    "/api/holder/:path*",
+    "/api/designations/:path*",
     "/api/beneficiaries/:path*",
+    "/api/audit/:path*",
     "/api/cases/:path*",
   ],
 };
