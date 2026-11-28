@@ -39,7 +39,10 @@ export default async function HomePage() {
         where: { holderId: holder.id },
         orderBy: { reportedAt: "desc" },
         take: 5,
-        include: { _count: { select: { claims: true } } },
+        include: {
+          _count: { select: { claims: true } },
+          claims: { select: { _count: { select: { confirmations: true } } } },
+        },
       }),
       prisma.auditEvent.count({ where: { actorId: user.id } }),
       prisma.ruleVersion.findFirst({
@@ -210,7 +213,7 @@ export default async function HomePage() {
                 <div className="workspace-case-row" key={item.id}>
                   <div>
                     <strong>Processo {item.id.slice(0, 8).toUpperCase()}</strong>
-                    <span>{item._count.claims} reivindicação(ões) · {new Date(item.reportedAt).toLocaleDateString("pt-BR")}</span>
+                    <span>{item._count.claims} reivindicação(ões) · {item.claims.length > 0 ? Math.min(...item.claims.map((claim) => claim._count.confirmations)) : 0} confirmação(ões) mínimas · {new Date(item.reportedAt).toLocaleDateString("pt-BR")}</span>
                   </div>
                   <b>{item.status}</b>
                 </div>
