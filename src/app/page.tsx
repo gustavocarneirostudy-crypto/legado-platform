@@ -22,6 +22,15 @@ export default async function HomePage() {
       select: { id: true },
     });
     if (witnessAssignment) redirect("/witness");
+    const beneficiaryClaim = await prisma.beneficiaryClaim.findFirst({
+      where: {
+        beneficiary: { email: user.email },
+        status: { not: "CLOSED" },
+        case: { status: { not: "CLOSED" } },
+      },
+      select: { id: true },
+    });
+    if (beneficiaryClaim) redirect("/beneficiary");
     redirect("/setup");
   }
 
