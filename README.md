@@ -67,6 +67,7 @@ npm run db:seed
 - / — workspace real do titular.
 - /setup — cadastro inicial da estrutura.
 - /beneficiaries — criação e histórico de designações.
+- /beneficiary — portal restrito de consulta de reivindicações vinculadas ao e-mail confirmado.
 - /witnesses — cadastro e desativação de testemunhas.
 - /witness — portal da testemunha e comunicação de possível falecimento.
 - /cases — consulta de processos sucessórios.
@@ -95,6 +96,7 @@ npm run db:seed
 
 - O e-mail verificado é usado para associar a conta da testemunha; isso não equivale a prova de identidade civil.
 - A comunicação da testemunha apenas cria um processo no estado REPORTED e reivindicações vinculadas. Não comprova óbito nem autoriza acesso a valores ou transferências.
+- O portal do beneficiário consulta apenas reivindicações abertas associadas ao e-mail autenticado e confirmado; não existe busca pública por nome, CPF ou patrimônio.
 - Ainda não há upload privado de documentos, KYC/IDV, biometria, assinatura qualificada, notificação por e-mail ou revisão humana no painel.
 - O dashboard /demo usa dados sintéticos e perfis ilustrativos.
 - Aurora e Boreal são regras fictícias; o motor não interpreta leis reais.
