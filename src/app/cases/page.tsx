@@ -42,6 +42,7 @@ export default async function CasesPage() {
     orderBy: { reportedAt: "desc" },
     include: {
       _count: { select: { claims: true, auditEvents: true } },
+      claims: { select: { _count: { select: { confirmations: true } } } },
       designationVersion: { select: { version: true } },
     },
   });
@@ -76,6 +77,7 @@ export default async function CasesPage() {
                   <span className="designation-status">{item.status === "CLOSED" ? "Encerrado" : "Em andamento"}</span>
                 </div>
                 <div className="workspace-case-metadata">
+                  <span>Confirmações independentes mínimas: {item.claims.length > 0 ? Math.min(...item.claims.map((claim) => claim._count.confirmations)) : 0}</span>
                   <span>Comunicado em {new Date(item.reportedAt).toLocaleString("pt-BR")}</span>
                   <span>Designação versão {item.designationVersion.version}</span>
                   <span>{item._count.claims} beneficiário(s) no processo</span>
