@@ -1,12 +1,18 @@
 # Roadmap — LEGADO
 
-## Fase 1 — Fundação (concluída no protótipo)
+## Fase 1 — Fundação e comunicação de evento (concluída no protótipo)
 - PostgreSQL 17 no Neon.
 - Schema Prisma para titulares, beneficiários, designações, casos, evidências, confirmações, contestações, pareceres, escolhas, execução e auditoria.
 - Neon Managed Better Auth com verificação de e-mail por OTP.
-- Cadastro de estrutura do titular.
+- Workspace real do titular conectado ao banco.
+- Cadastro da estrutura do titular.
 - Designações versionadas com validação de percentuais em 100%.
-- APIs autenticadas e segregadas pelo titular.
+- Identidade estável de beneficiários e snapshots por versão.
+- Cadastro e desativação de testemunhas.
+- Portal de testemunhas associado a e-mail verificado.
+- Comunicação de possível falecimento e abertura de caso com reivindicações iniciais.
+- Consulta de processos e trilha de auditoria por estrutura.
+- APIs autenticadas e segregadas pelo titular/testemunha.
 - Trilha de auditoria encadeada por SHA-256, incluindo payload e transições.
 - CI com auditoria de dependências, typecheck, testes e build.
 
@@ -16,15 +22,15 @@
 - Prova de identidade e verificação de documentos por fornecedor especializado.
 - Upload privado com URLs assinadas, criptografia, retenção e varredura antimalware.
 - Prova de vínculo/parentesco e representação de menores.
+- Notificações transacionais por e-mail e canais alternativos.
 
 ## Fase 3 — Processo sucessório
-- Comunicação segura após evento de falecimento.
 - Atestado de óbito e validação documental.
-- Confirmações de testemunhas distintas.
-- Janela de contestação.
-- Suspensão automática em caso de conflito.
+- Confirmações independentes de testemunhas distintas.
+- Janela de contestação e suspensão automática em caso de conflito.
 - Parecer humano obrigatório em cenários definidos pela jurisdição.
-- Histórico de decisões e justificativas.
+- Histórico de decisões, justificativas e cadeia de custódia de documentos.
+- Painel operacional para analistas e auditores.
 
 ## Fase 4 — Regras transfronteiriças
 - Substituir Aurora/Boreal por jurisdições reais somente após parecer jurídico local.
@@ -41,7 +47,7 @@
 - Idempotência, reconciliação e comprovante da transferência.
 
 ## Bloqueios de produção
-- Vercel: acesso de criação/deploy pendente.
+- Vercel: a conta conectada não tem permissão para criar o projeto; publicação pendente.
 - SMTP e domínio de autenticação próprios.
 - Fornecedor KYC/IDV e armazenamento documental privado.
 - Parecer jurídico para cada jurisdição real.
