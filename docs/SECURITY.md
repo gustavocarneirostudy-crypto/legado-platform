@@ -36,6 +36,9 @@
 - A API bloqueia a reivindicação e o processo durante a transação, verifica a janela de contestação no servidor e só aceita `CONTESTATION_WINDOW → SUSPENDED`.
 - Uma contestação aberta para a mesma reivindicação é idempotente; o payload de auditoria guarda categoria e identificadores, mas não copia o texto livre da contestação.
 - O registro suspende somente a reivindicação contestada. A resolução depende de revisão humana; o formulário não aceita documentos nem autoriza transferência.
+- A fila `/review` exige papel `ANALYST` no banco; não existe promoção de papel pelo próprio usuário. O início da revisão cria parecer `IN_PROGRESS` e atribui a reivindicação a um único analista.
+- Apenas o analista atribuído pode concluir a revisão. A conclusão factual atualiza a contestação para `UPHELD` ou `DISMISSED` e encaminha a reivindicação para `COMPLIANCE_REVIEW`; não aprova, rejeita nem executa a sucessão.
+- O resumo da revisão fica no registro de parecer; a auditoria guarda apenas identificadores, resultado e metadados, não o texto livre.
 - A interface só é exibida quando a reivindicação já está em `CONTESTATION_WINDOW` e possui prazo futuro. O fluxo atual de comunicação por testemunha ainda não avança por recebimento documental e verificação de identidade; portanto, novos processos não chegam a essa janela até a implementação dessas etapas anteriores.
 
 ## Requisitos antes de produção
