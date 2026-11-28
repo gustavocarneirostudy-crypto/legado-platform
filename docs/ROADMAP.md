@@ -18,6 +18,8 @@
 - CI com auditoria de dependências, typecheck, testes e build.
 
 ## Fase 2 — Portal do beneficiário e identidade
+- Seletor autenticado de contextos para contas que acumulam vínculos de titular, beneficiário e/ou testemunha; cada portal mantém suas próprias verificações.
+- Solicitação de contato seguro pelo beneficiário, limitada à reivindicação associada ao e-mail confirmado e registrada na auditoria.
 - Relacionar uma identidade autenticada a um ou mais registros de beneficiário.
 - Fluxo de reivindicação sem revelar se um beneficiário existe para terceiros.
 - Prova de identidade e verificação de documentos por fornecedor especializado.
