@@ -5,6 +5,7 @@ import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 import { signOutAction } from "../auth/actions";
 import { getBeneficiaryClaimPresentation } from "@/lib/domain/beneficiary-portal";
+import { ClaimContactRequest } from "./ClaimContactRequest";
 
 export const dynamic = "force-dynamic";
 
@@ -152,6 +153,7 @@ export default async function BeneficiaryPortalPage() {
                     <strong>Próxima etapa</strong>
                     <p>{presentation.nextStep}</p>
                   </div>
+                  <ClaimContactRequest claimId={claim.id} initialStatus={claim.status} />
                 </article>
               );
             })}
@@ -165,6 +167,7 @@ export default async function BeneficiaryPortalPage() {
         </section>
 
         <div className="beneficiary-portal-footer">
+          <Link href="/access">Alternar contexto de acesso</Link>
           {holderProfile ? <Link href="/">Voltar ao painel do titular</Link> : <span>Conta autenticada: {user.email}</span>}
           <form action={signOutAction}>
             <button className="workspace-signout" type="submit">Sair</button>
