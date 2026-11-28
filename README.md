@@ -14,6 +14,7 @@
 - Identidade estável de beneficiários entre versões, com snapshots para preservar os dados históricos de cada designação.
 - Cadastro e desativação de testemunhas de confiança.
 - Portal da testemunha com associação por e-mail autenticado.
+- Confirmações independentes por testemunhas diferentes da pessoa que comunicou o evento.
 - Comunicação de possível falecimento por testemunha autorizada, criando um processo e as reivindicações vinculadas à designação ativa.
 - Consulta de processos e trilha de auditoria por estrutura.
 - Auditoria encadeada por SHA-256, incluindo ator, transições, versão de regra e payload.
@@ -82,6 +83,7 @@ npm run db:seed
 - DELETE /api/witnesses/:witnessId — desativação de testemunha.
 - GET /api/witness/assignments — estruturas associadas ao e-mail verificado.
 - POST /api/witness/report — comunicação de possível falecimento e abertura do processo.
+- POST /api/witness/confirm — confirmação independente vinculada a todas as reivindicações do processo.
 - GET /api/jurisdictions — consulta das versões vigentes de regras.
 - POST /api/compliance/evaluate — avaliação demonstrativa com versões vigentes das duas jurisdições.
 - POST /api/rescue/calculate — cálculo demonstrativo com tabela de penalidades versionada.
