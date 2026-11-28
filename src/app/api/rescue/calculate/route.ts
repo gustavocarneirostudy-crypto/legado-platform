@@ -50,7 +50,9 @@ export async function POST(request: Request) {
   );
 
   return NextResponse.json({
-    disclaimer: "Cálculo demonstrativo com regras fictícias versionadas. Não representa produto, taxa ou aconselhamento financeiro real.",
+    disclaimer: "Simulação sem efeito jurídico ou financeiro. O valor e a condição de vencimento são informados pelo usuário e não são conferidos com um custodiante.",
+    simulationOnly: true,
+    persisted: false,
     jurisdiction: parsed.data.jurisdiction,
     ruleVersion: ruleVersion.version,
     evaluatedAt: now.toISOString(),
