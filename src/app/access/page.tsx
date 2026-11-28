@@ -45,7 +45,7 @@ export default async function AccessPage() {
     hasWitnessAssignments: Boolean(witnessAssignment),
   };
 
-  if (!holder && !shouldShowAccessSelector(access)) {
+  if (!holder && !shouldShowAccessSelector(access) && user.role !== "ANALYST") {
     redirect("/setup");
   }
 
