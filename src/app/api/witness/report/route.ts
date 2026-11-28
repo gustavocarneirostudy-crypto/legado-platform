@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 
 const schema = z.object({
   holderId: z.string().min(1).max(64),
-});
+}).strict();
 
 class ActiveCaseExistsError extends Error {}
 class ActiveDesignationMissingError extends Error {}
@@ -47,6 +47,12 @@ export async function POST(request: Request) {
       });
       if (!witness) throw new WitnessNotAuthorizedError();
 
+      const existingCase = await tx.successionCase.findFirst({
+        where: { holderId: witness.holderId, status: { not: "CLOSED" } },
+        select: { id: true },
+      });
+      if (existingCase) throw new ActiveCaseExistsError();
+
       const holder = await tx.holder.findUnique({
         where: { id: witness.holderId },
         select: { jurisdiction: true },
@@ -73,12 +79,6 @@ export async function POST(request: Request) {
       if (activeWitnessCount < parsedRules.data.trustedWitnessPool) {
         throw new InsufficientWitnessPoolError(parsedRules.data.trustedWitnessPool, activeWitnessCount);
       }
-
-      const existingCase = await tx.successionCase.findFirst({
-        where: { holderId: witness.holderId, status: { not: "CLOSED" } },
-        select: { id: true },
-      });
-      if (existingCase) throw new ActiveCaseExistsError();
 
       const designation = await tx.designationVersion.findFirst({
         where: { holderId: witness.holderId, active: true },
