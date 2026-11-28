@@ -17,6 +17,8 @@ jobs:
         run: npx prisma generate
       - name: Validate Prisma schema
         run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://demo:demo@127.0.0.1:5432/legado
       - name: Report dependency advisories
         run: |
           npm audit --json > audit-report.json || true
