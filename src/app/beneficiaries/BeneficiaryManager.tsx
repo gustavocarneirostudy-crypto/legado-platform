@@ -108,8 +108,9 @@ export function BeneficiaryManager({
         return;
       }
       setSuccess("Nova versão de beneficiários registrada e auditada.");
+      setItems([blankBeneficiary(defaultJurisdiction)]);
+      setNote("");
       router.refresh();
-      router.push("/");
     } catch {
       setError("Não foi possível conectar ao LEGADO. Tente novamente.");
     } finally {
