@@ -31,6 +31,12 @@
 - Não há armazenamento documental privado, antivírus, KYC/IDV, biometria ou assinatura qualificada integrados.
 - Não usar dados pessoais, documentos reais ou valores patrimoniais reais nesta versão.
 
+## Contestação de beneficiário
+- A contestação exige sessão autenticada, e-mail confirmado e correspondência exata entre o e-mail da conta e o snapshot de identidade da reivindicação.
+- A API bloqueia a reivindicação e o processo durante a transação, verifica a janela de contestação no servidor e só aceita `CONTESTATION_WINDOW → SUSPENDED`.
+- Uma contestação aberta para a mesma reivindicação é idempotente; o payload de auditoria guarda categoria e identificadores, mas não copia o texto livre da contestação.
+- O registro suspende somente a reivindicação contestada. A resolução depende de revisão humana; o formulário não aceita documentos nem autoriza transferência.
+
 ## Requisitos antes de produção
 - Revisão independente de autenticação, autorização, isolamento entre titulares e gestão de sessão.
 - Provedor de identidade/documentos e armazenamento privado com criptografia, URLs assinadas e política de retenção.
