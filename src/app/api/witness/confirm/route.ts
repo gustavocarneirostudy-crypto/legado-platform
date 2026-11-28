@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       if (!witness) throw new WitnessNotAuthorizedError();
 
       const successionCase = await tx.successionCase.findFirst({
-        where: { holderId: witness.holderId, status: { not: "CLOSED" } },
+        where: { holderId: witness.holderId, status: "REPORTED" },
         orderBy: { reportedAt: "desc" },
         include: { claims: { select: { id: true } } },
       });
