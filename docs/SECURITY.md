@@ -4,9 +4,12 @@
 - Identidade e sessão gerenciadas pelo Neon Managed Better Auth.
 - Verificação de e-mail por OTP obrigatória no cadastro.
 - Cookie de sessão protegido por segredo de ambiente; não armazenar esse segredo no Git.
-- Rotas de titular, beneficiários, designações e auditoria exigem sessão autenticada.
-- Consultas e alterações de designações são limitadas ao titular associado à conta autenticada.
+- Rotas de titular, beneficiários, designações, testemunhas, processos e auditoria exigem sessão autenticada.
+- Consultas e alterações de designações são limitadas ao titular associado à conta.
+- Acesso ao portal de testemunha exige correspondência exata entre o e-mail autenticado e o e-mail cadastrado como testemunha ativa.
+- A comunicação de evento é limitada à estrutura para a qual a pessoa está cadastrada como testemunha.
 - Validação de entrada com Zod e validação de percentuais no servidor.
+- Identidade de beneficiários reaproveitada apenas quando a correspondência é suficientemente inequívoca; os dados de cada versão são preservados em snapshots.
 - Conexão PostgreSQL via Prisma; URL pooled para runtime e URL direta para migrations.
 - Eventos de auditoria encadeados por SHA-256. O hash cobre ator, ação, caso, estados, versão da regra, payload e hash anterior.
 - CI executa npm audit, TypeScript, testes unitários e build de produção.
@@ -14,7 +17,9 @@
 ## Limites de segurança atuais
 - O hash encadeado permite detectar alterações nos eventos se a cadeia não for recalculada; não torna o banco inviolável. Um administrador com privilégios suficientes ainda poderia reescrever registros e hashes.
 - Não há ainda checkpoint externo assinado, armazenamento WORM ou trilha independente.
-- O seletor de perfil do dashboard é demonstrativo e não concede permissões reais.
+- A verificação do e-mail prova controle da caixa postal, não identidade civil, parentesco ou legitimidade sucessória.
+- A comunicação por testemunha apenas abre um processo no estado REPORTED; não comprova o falecimento nem libera dados patrimoniais.
+- O seletor de perfil no dashboard /demo é demonstrativo e não concede permissões reais.
 - Papéis de beneficiário, testemunha, analista e auditor ainda não têm autorização completa no backend.
 - O cadastro de beneficiários está disponível apenas no contexto do titular autenticado; reivindicação por beneficiário ainda não está implementada.
 - O provedor de e-mail compartilhado do Neon é somente para desenvolvimento/testes. Produção exige SMTP próprio e domínio confiável.
