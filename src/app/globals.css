@@ -157,3 +157,6 @@
 .rule-tier b{color:var(--navy);font-size:11px}
 .rule-effective{margin:14px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:640px){.rule-grid{grid-template-columns:1fr}}
+
+.witness-case-state small{color:var(--muted);font-size:10px;line-height:1.5}
+.witness-case-state .auth-button{margin-top:8px}
