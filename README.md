@@ -11,55 +11,51 @@
 - Motor determinístico de regras versionadas e máquina de estados.
 - Validação de beneficiários e percentuais.
 - Simulação de portabilidade e resgate com penalidades fictícias.
-- Esquema PostgreSQL/Prisma 6 e seed de jurisdições.
+- Esquema PostgreSQL/Prisma 6 e primeira migração versionada.
+- Health check com verificação real de conexão ao PostgreSQL.
 - Testes unitários e CI com auditoria de dependências.
 
 ## Stack
 
-Next.js 16, React 19, TypeScript, PostgreSQL, Prisma ORM 6, Zod e Vitest.
+Next.js 16, React 19, TypeScript, PostgreSQL 17 (Neon), Prisma ORM 6, Zod e Vitest.
 
 ## Requisitos
 
 - Node.js 20.9+
 - npm 10+
-- PostgreSQL 15+ (necessário para persistência; a demonstração visual usa dados sintéticos locais)
+- PostgreSQL 15+
 
 ## Desenvolvimento
 
-```bash
+~~~bash
 npm install
 cp .env.example .env
 npm run dev
-```
+~~~
 
 Abra http://localhost:3000.
 
-## API demonstrativa
-
-- `GET /api/health` — estado do serviço.
-- `GET /api/demo/scenarios` — famílias e casos sintéticos.
-- `POST /api/designations/validate` — valida percentuais e duplicidade.
-- `POST /api/compliance/evaluate` — avalia regras fictícias Aurora/Boreal.
-- `POST /api/rescue/calculate` — calcula penalidade fictícia de resgate.
-
 ## Banco de dados
 
-Configure `DATABASE_URL` em `.env` e execute:
+Configure no arquivo .env:
+- DATABASE_URL: conexão pooled do Neon para execução serverless.
+- DIRECT_URL: conexão direta do Neon para migrations.
 
-```bash
+Depois execute:
+
+~~~bash
 npm run db:generate
-npm run db:migrate -- --name init
+npm run db:migrate:deploy
 npm run db:seed
-```
+~~~
 
-## Verificações
+## API demonstrativa
 
-```bash
-npm run typecheck
-npm test
-npm run build
-npm audit --audit-level=moderate
-```
+- GET /api/health — verifica aplicação e conexão com PostgreSQL.
+- GET /api/demo/scenarios — famílias e casos sintéticos.
+- POST /api/designations/validate — valida percentuais e duplicidade.
+- POST /api/compliance/evaluate — avalia regras fictícias Aurora/Boreal.
+- POST /api/rescue/calculate — calcula penalidade fictícia de resgate.
 
 ## Segurança e limites
 
@@ -67,6 +63,7 @@ npm audit --audit-level=moderate
 - A biometria e as confirmações são simulações.
 - O motor aplica somente regras fictícias versionadas; não interpreta leis reais.
 - Não há transferência financeira real.
-- Não insira documentos, tokens, credenciais ou dados pessoais reais nesta demonstração.
+- Autenticação e autorização de usuários ainda não estão prontas para produção; não cadastre dados pessoais reais nesta versão.
+- Não insira documentos, tokens, credenciais ou dados pessoais no repositório.
 
-Consulte `docs/` para especificação, regras fictícias, plano de testes, declaração de IA e limitações.
+Consulte docs/ para especificação, regras fictícias, plano de testes, declaração de IA e limitações.
