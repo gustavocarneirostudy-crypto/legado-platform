@@ -111,3 +111,139 @@ export async function startBeneficiaryContactAction(claimId: string): Promise<Ac
     return { ok: false, message: "Não foi possível registrar a solicitação agora. Tente novamente." };
   }
 }
+
+const challengeSchema = z.object({
+  claimId: z.string().trim().min(1).max(64),
+  category: z.enum(["IDENTITY", "RELATIONSHIP", "LEGAL_REPRESENTATION", "DOCUMENT", "OTHER"]),
+  reason: z.string().trim().min(30).max(1000),
+}).strict();
+
+import { isContestationOpen } from "@/lib/domain/contestation";
+
+export async function submitBeneficiaryChallengeAction(input: {
+  claimId: string;
+  category: "IDENTITY" | "RELATIONSHIP" | "LEGAL_REPRESENTATION" | "DOCUMENT" | "OTHER";
+  reason: string;
+}): Promise<ActionResult> {
+  const parsed = challengeSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: "Descreva a divergência com pelo menos 30 caracteres, sem incluir dados sensíveis." };
+  }
+
+  const { data: session } = await auth.getSession();
+  if (!session?.user) {
+    return { ok: false, message: "Entre na sua conta para continuar." };
+  }
+
+  const sessionUser = session.user as typeof session.user & { emailVerified?: boolean };
+  if (sessionUser.emailVerified !== true) {
+    return { ok: false, message: "Confirme seu e-mail antes de registrar uma contestação." };
+  }
+
+  const user = await ensureAppUser(session.user);
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<Array<{
+        id: string;
+        status: string;
+        caseId: string;
+        caseStatus: string;
+        beneficiaryId: string;
+        contestationDeadline: Date | null;
+      }>>`SELECT
+        bc.id AS "id",
+        bc.status::text AS "status",
+        bc."caseId" AS "caseId",
+        sc.status AS "caseStatus",
+        bc."beneficiaryId" AS "beneficiaryId",
+        bc."contestationDeadline" AS "contestationDeadline"
+      FROM "BeneficiaryClaim" bc
+      INNER JOIN "SuccessionCase" sc ON sc.id = bc."caseId"
+      INNER JOIN "Beneficiary" b ON b.id = bc."beneficiaryId"
+      INNER JOIN "BeneficiaryAllocation" ba
+        ON ba."beneficiaryId" = b.id
+        AND ba."designationVersionId" = sc."designationVersionId"
+      WHERE bc.id = ${parsed.data.claimId}
+        AND LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = ${user.email}
+      FOR UPDATE OF bc, sc`;
+
+      const claim = rows[0];
+      if (!claim || claim.caseStatus === "CLOSED" || claim.status === "CLOSED") {
+        return { kind: "NOT_FOUND" as const };
+      }
+
+      const existingChallenge = await tx.challenge.findFirst({
+        where: { claimId: claim.id, status: "OPEN" },
+        select: { id: true },
+      });
+      if (existingChallenge) {
+        return {
+          kind: "OK" as const,
+          status: claim.status,
+          alreadySubmitted: true,
+        };
+      }
+
+      if (!isContestationOpen(claim.status, claim.contestationDeadline, new Date())) {
+        return { kind: "CONFLICT" as const };
+      }
+
+      const nextStatus = transitionClaim(claim.status as ClaimState, "CHALLENGE_OPENED");
+      const challenge = await tx.challenge.create({
+        data: {
+          claimId: claim.id,
+          submittedByBeneficiaryId: claim.beneficiaryId,
+          status: "OPEN",
+          reason: `Categoria: ${parsed.data.category}\n${parsed.data.reason.trim()}`,
+        },
+        select: { id: true },
+      });
+
+      await tx.beneficiaryClaim.update({
+        where: { id: claim.id },
+        data: { status: nextStatus },
+      });
+
+      await appendAuditEvent(tx, {
+        actorId: user.id,
+        caseId: claim.caseId,
+        action: "BENEFICIARY_CHALLENGE_OPENED",
+        previousState: claim.status,
+        newState: nextStatus,
+        ruleVersion: "LEGADO-CONTESTATION-1",
+        payload: {
+          challengeId: challenge.id,
+          claimId: claim.id,
+          category: parsed.data.category,
+          channel: "BENEFICIARY_PORTAL",
+          effect: "CLAIM_SUSPENDED_PENDING_HUMAN_REVIEW",
+        },
+      });
+
+      return {
+        kind: "OK" as const,
+        status: nextStatus,
+        alreadySubmitted: false,
+      };
+    });
+
+    if (result.kind === "NOT_FOUND") {
+      return { ok: false, message: "Não foi possível localizar uma reivindicação disponível para esta conta." };
+    }
+    if (result.kind === "CONFLICT") {
+      return { ok: false, message: "O prazo de contestação não está aberto ou já terminou. Consulte a estrutura por um canal oficial." };
+    }
+
+    revalidatePath("/beneficiary");
+    return {
+      ok: true,
+      status: result.status,
+      message: result.alreadySubmitted
+        ? "Já existe uma contestação aberta para esta reivindicação."
+        : "Contestação registrada. Esta reivindicação foi suspensa e aguarda revisão humana. Nenhuma transferência será autorizada por este registro.",
+    };
+  } catch {
+    return { ok: false, message: "Não foi possível registrar a contestação agora. Tente novamente." };
+  }
+}
