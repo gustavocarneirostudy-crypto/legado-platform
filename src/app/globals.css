@@ -68,3 +68,10 @@
 .share-total.valid strong{color:#2d6b42}
 .auth-success{padding:11px 12px;border:1px solid #cce5d2;border-radius:10px;background:#f3faf4;color:#28623b;font-size:13px}
 @media(max-width:640px){.beneficiary-fields{grid-template-columns:1fr}.share-field{max-width:none}.auth-card-wide{padding:26px 18px}}
+
+.designation-history{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.history-version{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.history-version div{display:grid;gap:3px}
+.history-version strong{font-size:13px;color:var(--ink)}
+.history-version span{font-size:11px;color:var(--muted)}
+.history-version b{font-size:11px;color:var(--muted)}
