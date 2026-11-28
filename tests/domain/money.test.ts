@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateRescue, getPenaltyRate } from "@/lib/domain/money";
+import { calculateRescue, getPenaltyRate, getPenaltyRateFromSchedule } from "@/lib/domain/money";
 
 describe("calculateRescue", () => {
   it("calcula resgate com penalidade de 5%", () => {
@@ -33,5 +33,29 @@ describe("getPenaltyRate", () => {
   });
   it("zera a penalidade no vencimento", () => {
     expect(getPenaltyRate("BOREAL", 18, true)).toBe(0);
+  });
+});
+
+
+describe("getPenaltyRateFromSchedule", () => {
+  const schedule = {
+    maturedRate: 0,
+    tiers: [
+      { minMonths: 0, maxMonthsExclusive: 6, rate: 0.08 },
+      { minMonths: 6, maxMonthsExclusive: null, rate: 0.02 },
+    ],
+  };
+
+  it("uses the versioned schedule rather than a hard-coded jurisdiction", () => {
+    expect(getPenaltyRateFromSchedule(schedule, 5)).toBe(0.08);
+    expect(getPenaltyRateFromSchedule(schedule, 6)).toBe(0.02);
+  });
+
+  it("uses the matured rate after maturity", () => {
+    expect(getPenaltyRateFromSchedule(schedule, 1, true)).toBe(0);
+  });
+
+  it("rejects periods outside the configured schedule", () => {
+    expect(() => getPenaltyRateFromSchedule({ maturedRate: 0, tiers: [] }, 1)).toThrow();
   });
 });
