@@ -221,3 +221,29 @@
 .beneficiary-challenge-message{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
 .beneficiary-challenge-note{margin-top:12px;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fafaf8}
 @media(max-width:600px){.beneficiary-challenge-form .secondary-action{width:100%}}
+
+/* Analyst human-review queue */
+.review-page-card{max-width:920px}
+.review-queue{display:grid;gap:14px}
+.review-claim-card{display:grid;gap:14px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.review-claim-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.review-claim-heading h2{margin:6px 0;color:var(--navy);font:700 18px Manrope,sans-serif}
+.review-claim-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.review-claim-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:13px;border-radius:10px;background:#fafaf8}
+.review-claim-meta span{color:var(--muted);font-size:10px}
+.review-claim-meta strong{color:var(--ink);font-size:11px}
+.review-challenge-reason{padding:14px;border-left:3px solid var(--gold);border-radius:0 9px 9px 0;background:#fbf8f2}
+.review-challenge-reason strong{color:var(--navy);font-size:12px}
+.review-challenge-reason p{margin:7px 0 0;color:var(--ink);font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-action-panel{display:grid;gap:10px}
+.review-completion-form{display:grid;gap:12px;padding:15px;border:1px solid #e8d9c8;border-radius:11px;background:#fcfaf6}
+.review-completion-form>strong{color:var(--navy);font-size:12px}
+.review-completion-form>p,.review-action-note{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.review-completion-form label{display:grid;gap:6px;color:var(--ink);font-size:11px;font-weight:700}
+.review-completion-form select,.review-completion-form textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px;color:var(--ink);font:inherit;font-size:12px}
+.review-completion-form textarea{resize:vertical;min-height:96px;line-height:1.5}
+.review-completion-form label small{color:var(--muted);font-size:10px;font-weight:400}
+.review-completion-form .secondary-action{justify-self:start}
+.review-action-message{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.review-action-success{margin:0;padding:11px;border:1px solid #d7e8dc;border-radius:8px;background:#f1f8f3;color:#39765d;font-size:11px;line-height:1.6}
+@media(max-width:600px){.review-claim-heading{flex-direction:column}.review-claim-meta{grid-template-columns:1fr 1fr}.review-completion-form .secondary-action{width:100%}}
