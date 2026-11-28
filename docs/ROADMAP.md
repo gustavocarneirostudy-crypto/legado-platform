@@ -29,6 +29,7 @@
 
 ## Fase 3 — Processo sucessório
 - Contestação formal do beneficiário durante a janela vigente, com suspensão da reivindicação contestada e evento de auditoria; sem decisão automática sobre mérito.
+- Fila de revisão humana restrita ao papel ANALYST, com atribuição exclusiva, conclusão factual registrada e encaminhamento para conformidade; sem decisão automática sobre direitos.
 - Atestado de óbito e validação documental.
 - Confirmações independentes de testemunhas distintas.
 - Janela de contestação e suspensão automática em caso de conflito.
