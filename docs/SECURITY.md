@@ -31,6 +31,7 @@
 - O cadastro de beneficiários está disponível apenas no contexto do titular autenticado; reivindicação por beneficiário ainda não está implementada.
 - O provedor de e-mail compartilhado do Neon é somente para desenvolvimento/testes. Produção exige SMTP próprio e domínio confiável.
 - Não há armazenamento documental privado, antivírus, KYC/IDV, biometria ou assinatura qualificada integrados.
+- O seed de jurisdições demonstrativas é bloqueado por padrão quando `NODE_ENV=production`.
 - Não usar dados pessoais, documentos reais ou valores patrimoniais reais nesta versão.
 
 ## Requisitos antes de produção

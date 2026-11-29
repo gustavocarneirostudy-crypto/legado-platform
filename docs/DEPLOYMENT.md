@@ -71,10 +71,11 @@ O remetente compartilhado do Neon é adequado para desenvolvimento/testes, não 
 
 ~~~bash
 npm run db:migrate:status
-npm run db:seed
 ~~~
 
 Acesse `/api/health` e confirme que a resposta indica `database=connected`.
+
+**Não execute `npm run db:seed` em produção.** O seed cria/atualiza regras demonstrativas fictícias Aurora e Boreal. Use-o somente em desenvolvimento ou em um ambiente de demonstração isolado. Em produção, uma execução excepcional exige aprovação explícita e `ALLOW_DEMO_SEED=true`.
 
 ## Limitações da validação remota
 

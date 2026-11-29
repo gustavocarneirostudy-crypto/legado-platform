@@ -74,6 +74,10 @@ async function seedJurisdiction(code: JurisdictionCode) {
 }
 
 async function main() {
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
+    throw new Error("Seed de jurisdições fictícias bloqueado em produção. Use ALLOW_DEMO_SEED=true somente em uma execução deliberada e aprovada.");
+  }
+
   await seedJurisdiction(JurisdictionCode.AURORA);
   await seedJurisdiction(JurisdictionCode.BOREAL);
   console.log("Jurisdições fictícias Aurora e Boreal preparadas.");

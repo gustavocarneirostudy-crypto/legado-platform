@@ -38,5 +38,9 @@
 - Escritas concorrentes do mesmo ator não bifurcam a cadeia SHA-256.
 - Eventos sem ator, hashes alterados ou links anteriores quebrados invalidam a cadeia.
 
+## Seed e dados demonstrativos
+- O seed de Aurora/Boreal é permitido em desenvolvimento.
+- O seed é bloqueado em produção, salvo autorização explícita via `ALLOW_DEMO_SEED=true`.
+
 ## Integração contínua
 O workflow GitHub Actions executa geração/validação do Prisma Client, auditoria de dependências, verificação TypeScript, testes unitários e build de produção.
