@@ -20,7 +20,7 @@ describe("appendAuditEvent advisory lock", () => {
     });
 
     const template = queryRaw.mock.calls[0][0] as TemplateStringsArray;
-    expect(template.join("")).toContain(
+    expect(template.join("").replace(/\\s+/g, " ")).toContain(
       "SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(",
     );
     expect(queryRaw.mock.calls[0][1]).toBe("legado:actor:user-test-1");

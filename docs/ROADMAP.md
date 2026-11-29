@@ -6,7 +6,8 @@
 - Neon Managed Better Auth com verificação de e-mail por OTP.
 - Workspace real do titular conectado ao banco.
 - Cadastro da estrutura do titular.
-- Designações versionadas com validação de percentuais em 100%.
+- Primeiro acesso de conta nova direcionado ao cadastro da estrutura; portais de beneficiário/testemunha somente quando há vínculo correspondente.
+- Designações versionadas com validação exata em centésimos (DECIMAL(5,2)) e soma de 100,00%.
 - Identidade estável de beneficiários e snapshots por versão.
 - Cadastro e desativação de testemunhas.
 - Portal de testemunhas associado a e-mail verificado.
@@ -14,7 +15,8 @@
 - Confirmações independentes por testemunhas diferentes do comunicante, com trilha de auditoria.
 - Consulta de processos e trilha de auditoria por estrutura.
 - APIs autenticadas e segregadas pelo titular/testemunha.
-- Trilha de auditoria encadeada por SHA-256, incluindo payload e transições.
+- Trilha de auditoria encadeada por SHA-256, incluindo payload e transições; verificação compartilhada entre página e API.
+- Locks transacionais namespaced de 64 bits para serialização de gravações e prevenção de bifurcação da cadeia de auditoria.
 - CI com auditoria de dependências, typecheck, testes e build.
 
 ## Fase 2 — Portal do beneficiário e identidade
@@ -48,7 +50,7 @@
 - Idempotência, reconciliação e comprovante da transferência.
 
 ## Bloqueios de produção
-- Vercel: a conta conectada não tem permissão para criar o projeto; publicação pendente.
+- Vercel: projeto `legado-platform` existente e conectado ao repositório GitHub; validação do deployment e do runtime ainda precisa ser confirmada no painel.
 - SMTP e domínio de autenticação próprios.
 - Fornecedor KYC/IDV e armazenamento documental privado.
 - Parecer jurídico para cada jurisdição real.

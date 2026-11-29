@@ -11,12 +11,14 @@
 - A abertura de processo exige que o número de testemunhas ativas alcance o mínimo definido pela versão vigente da jurisdição da estrutura.
 - Alterações no grupo de testemunhas e abertura do processo usam o mesmo bloqueio transacional para evitar corrida na contagem.
 - A pessoa que abriu o processo não pode confirmar a própria comunicação; confirmações são únicas por testemunha e reivindicação.
-- Validação de entrada com Zod e validação de percentuais no servidor.
+- Validação de entrada com Zod e validação de percentuais em centésimos no servidor, alinhada ao DECIMAL(5,2).
 - APIs de avaliação de conformidade e cálculo de resgate exigem sessão e leem a versão vigente das regras no PostgreSQL.
 - As regras são fictícias e a vigência é selecionada por data efetiva e expiração; não há interpretação de legislação real.
 - Identidade de beneficiários reaproveitada apenas quando a correspondência é suficientemente inequívoca; os dados de cada versão são preservados em snapshots.
 - Conexão PostgreSQL via Prisma; URL pooled para runtime e URL direta para migrations.
 - Eventos de auditoria encadeados por SHA-256. O hash cobre ator, ação, caso, estados, versão da regra, payload e hash anterior.
+- Locks transacionais namespaced de 64 bits serializam gravações por ator/estrutura; a consulta de lock retorna um inteiro para compatibilidade com Prisma.
+- A verificação da cadeia é compartilhada pela página e API e falha de forma fechada quando um evento não tem ator identificável.
 - CI executa npm audit, TypeScript, testes unitários e build de produção.
 
 ## Limites de segurança atuais

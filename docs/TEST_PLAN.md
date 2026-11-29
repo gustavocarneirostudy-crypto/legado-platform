@@ -5,6 +5,8 @@
 - Soma abaixo ou acima de 100% é rejeitada.
 - Beneficiário duplicado é rejeitado.
 - Percentual zero, negativo, não finito ou acima de 100% é rejeitado.
+- Percentuais com mais de duas casas decimais são rejeitados.
+- Soma de 99,99% ou 100,01% é rejeitada; somente 100,00% exatos em centésimos é aceito.
 
 ## Identidade, testemunhas e compliance
 - Duas confirmações da mesma testemunha contam como uma.
@@ -25,6 +27,16 @@
 - Boreal aplica 5% antes de 18 meses e 1% depois desse período até o vencimento.
 - No vencimento, a penalidade é 0%.
 - Valores negativos e taxas fora do intervalo de 0% a 100% são rejeitados.
+
+## Autenticação e roteamento inicial
+- Conta nova sem titular, vínculo de testemunha ou reivindicação de beneficiário deve ir para /setup.
+- Conta com vínculo ativo de testemunha vai para /witness.
+- Conta com reivindicação de beneficiário correspondente vai para /beneficiary.
+
+## Auditoria e concorrência
+- Locks transacionais retornam valor legível pelo Prisma e usam namespace/64 bits.
+- Escritas concorrentes do mesmo ator não bifurcam a cadeia SHA-256.
+- Eventos sem ator, hashes alterados ou links anteriores quebrados invalidam a cadeia.
 
 ## Integração contínua
 O workflow GitHub Actions executa geração/validação do Prisma Client, auditoria de dependências, verificação TypeScript, testes unitários e build de produção.
