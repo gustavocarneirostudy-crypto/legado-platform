@@ -29,9 +29,9 @@
 - Valores negativos e taxas fora do intervalo de 0% a 100% são rejeitados.
 
 ## Autenticação e roteamento inicial
-- Conta nova sem titular, vínculo de testemunha ou reivindicação de beneficiário deve ir para /setup.
-- Conta com vínculo ativo de testemunha vai para /witness.
-- Conta com reivindicação de beneficiário correspondente vai para /beneficiary.
+- Qualquer conta autenticada sem perfil de titular deve ir diretamente para /setup, independentemente de outros vínculos.
+- Portais de beneficiário e testemunha são acessados por links explícitos; eles nunca substituem o primeiro cadastro da estrutura.
+- Conta com perfil de titular permanece no workspace do titular.
 
 ## Auditoria e concorrência
 - Locks transacionais retornam valor legível pelo Prisma e usam namespace/64 bits.

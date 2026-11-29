@@ -12,6 +12,7 @@ export default function SignInPage() {
       <SignInForm />
       <p className="auth-footer">Ainda não tem conta? <Link href="/auth/sign-up">Criar cadastro</Link></p>
       <p className="auth-footer">Recebeu uma comunicação sucessória? <Link href="/beneficiary">Acessar o portal do beneficiário</Link></p>
+      <p className="auth-footer">Foi cadastrado como testemunha? <Link href="/witness">Acessar o portal da testemunha</Link></p>
       <p className="auth-note">Ambiente inicial do LEGADO. Dados de demonstração são fictícios.</p>
     </>
   );

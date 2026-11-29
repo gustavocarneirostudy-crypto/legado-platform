@@ -13,6 +13,8 @@ export async function GET() {
       version: "0.3.0",
       database: "connected",
       timestamp: new Date().toISOString(),
+      buildCommit: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? null,
+      deploymentEnvironment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "unknown",
     });
   } catch {
     return NextResponse.json(

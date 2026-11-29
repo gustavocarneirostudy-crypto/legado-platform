@@ -1,13 +1,12 @@
-export type InitialWorkspaceSignals = {
-  hasActiveWitnessAssignment: boolean;
-  hasBeneficiaryClaim: boolean;
-};
+export type InitialWorkspaceState = { hasHolder: boolean };
 
-/** Sends a new account to its first actionable workspace. */
+/**
+ * The first authenticated destination is deterministic:
+ * accounts without a holder profile must complete setup first.
+ * Beneficiary and witness portals remain directly accessible from their own links.
+ */
 export function resolveInitialWorkspacePath(
-  signals: InitialWorkspaceSignals,
-): "/witness" | "/beneficiary" | "/setup" {
-  if (signals.hasActiveWitnessAssignment) return "/witness";
-  if (signals.hasBeneficiaryClaim) return "/beneficiary";
-  return "/setup";
+  state: InitialWorkspaceState,
+): "/" | "/setup" {
+  return state.hasHolder ? "/" : "/setup";
 }

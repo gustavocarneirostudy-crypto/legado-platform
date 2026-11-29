@@ -17,30 +17,8 @@ export default async function HomePage() {
   const user = await ensureAppUser(session.user);
   const holder = await prisma.holder.findUnique({ where: { userId: user.id } });
 
-  if (!holder) {
-    const [witnessAssignment, beneficiaryClaims] = await Promise.all([
-      prisma.trustedWitness.findFirst({
-        where: { email: user.email, active: true },
-        select: { id: true },
-      }),
-      prisma.$queryRaw<Array<{ id: string }>>`SELECT bc.id
-        FROM "BeneficiaryClaim" bc
-        INNER JOIN "SuccessionCase" sc ON sc.id = bc."caseId"
-        INNER JOIN "Beneficiary" b ON b.id = bc."beneficiaryId"
-        INNER JOIN "BeneficiaryAllocation" ba
-          ON ba."beneficiaryId" = b.id
-          AND ba."designationVersionId" = sc."designationVersionId"
-        WHERE LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = ${user.email}
-          AND bc.status::text <> 'CLOSED'
-          AND sc.status <> 'CLOSED'
-        LIMIT 1`,
-    ]);
-
-    redirect(resolveInitialWorkspacePath({
-      hasActiveWitnessAssignment: Boolean(witnessAssignment),
-      hasBeneficiaryClaim: beneficiaryClaims.length > 0,
-    }));
-  }
+  const initialPath = resolveInitialWorkspacePath({ hasHolder: Boolean(holder) });
+  if (initialPath !== "/") redirect(initialPath);
 
   const now = new Date();
   const [activeDesignation, designationVersions, activeWitnesses, activeCases, recentCases, auditCount, structureRule] =
