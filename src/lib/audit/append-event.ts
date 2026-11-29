@@ -17,7 +17,8 @@ export async function appendAuditEvent(
   input: AppendAuditEventInput,
 ) {
   // Serialize writes from the same actor so two concurrent requests cannot fork the hash chain.
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${input.actorId}))`;
+  // Keep the void-returning lock inside a subquery so Prisma only deserializes an integer.
+  await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext(${input.actorId}))) AS advisory_lock`;
 
   const previous = await tx.auditEvent.findFirst({
     where: { actorId: input.actorId },
