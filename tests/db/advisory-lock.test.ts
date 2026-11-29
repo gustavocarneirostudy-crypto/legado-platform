@@ -10,7 +10,7 @@ describe("acquireAdvisoryTransactionLock", () => {
     await acquireAdvisoryTransactionLock(tx, "holder", "holder-123");
 
     const template = queryRaw.mock.calls[0][0] as TemplateStringsArray;
-    expect(template.join("").replace(/\\s+/g, " ")).toContain(
+    expect(template.join("").replace(/\s+/g, " ")).toContain(
       "SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(",
     );
     expect(queryRaw.mock.calls[0][1]).toBe("legado:holder:holder-123");
