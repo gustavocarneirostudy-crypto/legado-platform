@@ -5,6 +5,14 @@ import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
 import { signOutAction } from "../auth/actions";
 import { getBeneficiaryClaimPresentation } from "@/lib/domain/beneficiary-portal";
+import { isBeneficiaryAccountLinkActive } from "@/lib/domain/beneficiary-account-link";
+import { ClaimContactRequest } from "./ClaimContactRequest";
+import { ClaimChallengeForm } from "./ClaimChallengeForm";
+import { ClaimIdentityLink } from "./ClaimIdentityLink";
+import { ClaimEvidenceUpload } from "./ClaimEvidenceUpload";
+import { ClaimEvidenceStatus } from "./ClaimEvidenceStatus";
+import { ClaimVerificationStatusPanel } from "./ClaimVerificationStatusPanel";
+import { isPrivateEvidenceStorageConfigured } from "@/lib/storage/vercel-blob";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +66,7 @@ export default async function BeneficiaryPortalPage() {
   }
 
   const user = await ensureAppUser(session.user);
+  const evidenceStorageReady = isPrivateEvidenceStorageConfigured();
   type PortalClaimRow = {
     id: string;
     percentage: string;
@@ -69,6 +78,7 @@ export default async function BeneficiaryPortalPage() {
     reportedAt: Date;
     structureName: string;
     structureJurisdiction: "AURORA" | "BOREAL";
+    accountLinkStatus: string | null;
   };
 
   const [claims, holderProfile] = await Promise.all([
@@ -79,6 +89,13 @@ export default async function BeneficiaryPortalPage() {
       bc."contestationDeadline" AS "contestationDeadline",
       b."fullName" AS "beneficiaryFullName",
       b.jurisdiction::text AS "beneficiaryJurisdiction",
+      (
+        SELECT bal.status::text
+        FROM "BeneficiaryAccountLink" bal
+        WHERE bal."userId" = ${user.id}
+          AND bal."beneficiaryId" = b.id
+        LIMIT 1
+      ) AS "accountLinkStatus",
       sc.id AS "caseId",
       sc."reportedAt" AS "reportedAt",
       h."structureName" AS "structureName",
@@ -121,37 +138,68 @@ export default async function BeneficiaryPortalPage() {
         ) : (
           <div className="beneficiary-claim-list">
             <div className="beneficiary-list-intro">
-              <strong>{claims.length} processo(s) vinculado(s)</strong>
-              <span>Os dados patrimoniais completos e documentos de terceiros não são exibidos nesta etapa.</span>
+              <strong>
+                {claims.every((claim) => isBeneficiaryAccountLinkActive(claim.accountLinkStatus))
+                  ? `${claims.length} processo(s) vinculado(s)`
+                  : "Há registros que exigem associação da conta"}
+              </strong>
+              <span>Os detalhes só são exibidos depois que a associação da conta é confirmada.</span>
             </div>
             {claims.map((claim) => {
               const presentation = getBeneficiaryClaimPresentation(claim.status);
+              const accountLinked = isBeneficiaryAccountLinkActive(claim.accountLinkStatus);
               return (
                 <article className="beneficiary-claim-card" key={claim.id}>
-                  <div className="beneficiary-claim-head">
-                    <div>
-                      <span className="eyebrow">PROCESSO {claim.caseId.slice(0, 8).toUpperCase()}</span>
-                      <h2>{claim.structureName}</h2>
-                      <p>{claim.structureJurisdiction} · Participação registrada: {claim.percentage.toString()}%</p>
-                    </div>
-                    <span className="beneficiary-claim-status">{presentation.label}</span>
-                  </div>
-                  <div className="beneficiary-claim-meta">
-                    <span>Comunicação registrada</span>
-                    <strong>{claim.reportedAt.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
-                    <span>Sua jurisdição cadastrada</span>
-                    <strong>{claim.beneficiaryJurisdiction}</strong>
-                    {claim.contestationDeadline && (
-                      <>
-                        <span>Prazo de contestação</span>
-                        <strong>{claim.contestationDeadline.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
-                      </>
-                    )}
-                  </div>
-                  <div className="beneficiary-next-step">
-                    <strong>Próxima etapa</strong>
-                    <p>{presentation.nextStep}</p>
-                  </div>
+                  {accountLinked ? (
+                    <>
+                      <div className="beneficiary-claim-head">
+                        <div>
+                          <span className="eyebrow">PROCESSO {claim.caseId.slice(0, 8).toUpperCase()}</span>
+                          <h2>{claim.structureName}</h2>
+                          <p>{claim.structureJurisdiction} · Participação registrada: {claim.percentage.toString()}%</p>
+                        </div>
+                        <span className="beneficiary-claim-status">{presentation.label}</span>
+                      </div>
+                      <div className="beneficiary-claim-meta">
+                        <span>Comunicação registrada</span>
+                        <strong>{claim.reportedAt.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
+                        <span>Sua jurisdição cadastrada</span>
+                        <strong>{claim.beneficiaryJurisdiction}</strong>
+                        {claim.contestationDeadline && (
+                          <>
+                            <span>Prazo de contestação</span>
+                            <strong>{claim.contestationDeadline.toLocaleDateString("pt-BR", { timeZone: "UTC" })}</strong>
+                          </>
+                        )}
+                      </div>
+                      <div className="beneficiary-next-step">
+                        <strong>Próxima etapa</strong>
+                        <p>{presentation.nextStep}</p>
+                      </div>
+                      <ClaimIdentityLink claimId={claim.id} initialStatus={claim.accountLinkStatus} />
+                      <ClaimContactRequest claimId={claim.id} initialStatus={claim.status} />
+                      <ClaimEvidenceUpload
+                        claimId={claim.id}
+                        claimStatus={claim.status}
+                        storageReady={evidenceStorageReady}
+                      />
+                      <ClaimEvidenceStatus claimId={claim.id} />
+                      <ClaimVerificationStatusPanel claimId={claim.id} />
+                      <ClaimChallengeForm
+                        claimId={claim.id}
+                        initialStatus={claim.status}
+                        deadline={claim.contestationDeadline?.toISOString() ?? null}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <div className="beneficiary-next-step">
+                        <strong>Associação necessária</strong>
+                        <p>Uma comunicação está vinculada ao e-mail confirmado da sua conta. Para proteger os detalhes do processo e habilitar as próximas ações, associe sua conta ao registro.</p>
+                      </div>
+                      <ClaimIdentityLink claimId={claim.id} initialStatus={claim.accountLinkStatus} />
+                    </>
+                  )}
                 </article>
               );
             })}
@@ -160,11 +208,13 @@ export default async function BeneficiaryPortalPage() {
 
         <section className="beneficiary-portal-limits">
           <strong>O que ainda não está habilitado</strong>
-          <p>Este protótipo não recebe documentos, não realiza reconhecimento facial, não valida certidões, não emite parecer jurídico e não transfere ativos. A escolha entre portabilidade e resgate só poderá ser disponibilizada após as verificações documentais, jurídicas e humanas.</p>
+          <p>Este protótipo permite associar uma conta ao registro por e-mail confirmado. O envio de documentos só é habilitado quando um Blob privado estiver conectado; os arquivos permanecem em quarentena até a varredura antimalware. O envio não comprova identidade civil, parentesco ou representação legal.</p>
+          <p>O protótipo não realiza reconhecimento facial, não valida certidões, não emite parecer jurídico e não transfere ativos. A escolha entre portabilidade e resgate só poderá ser disponibilizada após as verificações documentais, jurídicas e humanas.</p>
           <p>Beneficiários menores ou pessoas representadas precisam de procedimento próprio de comprovação do responsável legal; não crie uma conta em nome de outra pessoa para contornar essa etapa.</p>
         </section>
 
         <div className="beneficiary-portal-footer">
+          <Link href="/access">Alternar contexto de acesso</Link>
           {holderProfile ? <Link href="/">Voltar ao painel do titular</Link> : <span>Conta autenticada: {user.email}</span>}
           <form action={signOutAction}>
             <button className="workspace-signout" type="submit">Sair</button>

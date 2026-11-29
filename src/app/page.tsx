@@ -16,26 +16,7 @@ export default async function HomePage() {
   const user = await ensureAppUser(session.user);
   const holder = await prisma.holder.findUnique({ where: { userId: user.id } });
 
-  if (!holder) {
-    const witnessAssignment = await prisma.trustedWitness.findFirst({
-      where: { email: user.email, active: true },
-      select: { id: true },
-    });
-    if (witnessAssignment) redirect("/witness");
-    const beneficiaryClaim = await prisma.$queryRaw<Array<{ id: string }>>`SELECT bc.id
-      FROM "BeneficiaryClaim" bc
-      INNER JOIN "SuccessionCase" sc ON sc.id = bc."caseId"
-      INNER JOIN "Beneficiary" b ON b.id = bc."beneficiaryId"
-      INNER JOIN "BeneficiaryAllocation" ba
-        ON ba."beneficiaryId" = b.id
-        AND ba."designationVersionId" = sc."designationVersionId"
-      WHERE LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = ${user.email}
-        AND bc.status::text <> 'CLOSED'
-        AND sc.status <> 'CLOSED'
-      LIMIT 1`;
-    if (beneficiaryClaim) redirect("/beneficiary");
-    redirect("/setup");
-  }
+  if (!holder) redirect("/access");
 
   const now = new Date();
   const [activeDesignation, designationVersions, activeWitnesses, activeCases, recentCases, auditCount, structureRule] =
@@ -190,6 +171,12 @@ export default async function HomePage() {
                 <span><strong>Processos sucessórios</strong><small>Acompanhar comunicações e etapas</small></span>
                 <b>→</b>
               </Link>
+              {user.role === "ANALYST" && (
+                <Link href="/review">
+                  <span><strong>Revisão humana</strong><small>Analisar contestações atribuídas a analistas</small></span>
+                  <b>→</b>
+                </Link>
+              )}
               <Link href="/jurisdictions">
                 <span><strong>Regras de jurisdição</strong><small>Consultar versões e requisitos aplicáveis</small></span>
                 <b>→</b>
@@ -200,6 +187,10 @@ export default async function HomePage() {
               </Link>
               <Link href="/witness">
                 <span><strong>Portal da testemunha</strong><small>Ver vínculos de testemunha desta conta</small></span>
+                <b>→</b>
+              </Link>
+              <Link href="/access">
+                <span><strong>Alternar contexto de acesso</strong><small>Escolher entre titular, beneficiário e testemunha</small></span>
                 <b>→</b>
               </Link>
             </div>

@@ -40,12 +40,52 @@ enum ClaimStatus {
   CLOSED
 }
 
+enum BeneficiaryAccountLinkStatus {
+  EMAIL_CONFIRMED
+  IDENTITY_PENDING
+  IDENTITY_VERIFIED
+  REVOKED
+}
+
 enum EvidenceType {
   DEATH_CERTIFICATE
   IDENTITY_DOCUMENT
   RELATIONSHIP_PROOF
   GUARDIAN_PROOF
   OTHER
+}
+
+enum EvidenceStatus {
+  QUARANTINED
+  PENDING_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum EvidenceScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  ERROR
+}
+
+enum ClaimVerificationType {
+  CIVIL_IDENTITY
+  FAMILY_RELATIONSHIP
+  LEGAL_REPRESENTATION
+}
+
+enum ClaimVerificationStatus {
+  NOT_STARTED
+  READY_FOR_SPECIALIST
+  NEEDS_DOCUMENTS
+  BLOCKED
+}
+
+enum EvidenceStorageProvider {
+  NEON_OBJECT_STORAGE
+  VERCEL_BLOB
+  S3_COMPATIBLE
 }
 
 enum ChoiceType {
@@ -66,9 +106,13 @@ model User {
   name            String
   role            UserRole
   createdAt       DateTime            @default(now())
-  holder          Holder?
-  analystOpinions ComplianceOpinion[] @relation("OpinionAnalyst")
-  auditEvents     AuditEvent[]        @relation("AuditActor")
+  holder            Holder?
+  beneficiaryLinks  BeneficiaryAccountLink[]
+  analystOpinions   ComplianceOpinion[] @relation("OpinionAnalyst")
+  uploadedEvidence  Evidence[]          @relation("EvidenceUploader")
+  reviewedEvidence  Evidence[]          @relation("EvidenceReviewer")
+  claimVerificationReviews ClaimVerification[] @relation("ClaimVerificationReviewer")
+  auditEvents       AuditEvent[]        @relation("AuditActor")
 }
 
 model Holder {
@@ -94,8 +138,26 @@ model Beneficiary {
   dateOfBirth  DateTime?
   allocations  BeneficiaryAllocation[]
   claims       BeneficiaryClaim[]
+  accountLinks BeneficiaryAccountLink[]
   createdAt    DateTime               @default(now())
   updatedAt    DateTime               @updatedAt
+}
+
+model BeneficiaryAccountLink {
+  id                 String                      @id @default(cuid())
+  userId             String
+  beneficiaryId      String
+  status             BeneficiaryAccountLinkStatus @default(EMAIL_CONFIRMED)
+  emailConfirmedAt   DateTime                    @default(now())
+  identityVerifiedAt DateTime?
+  revokedAt          DateTime?
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  user               User                        @relation(fields: [userId], references: [id])
+  beneficiary        Beneficiary                 @relation(fields: [beneficiaryId], references: [id])
+  @@unique([userId, beneficiaryId])
+  @@index([userId, status])
+  @@index([beneficiaryId, status])
 }
 
 model DesignationVersion {
@@ -164,20 +226,73 @@ model BeneficiaryClaim {
   opinions             ComplianceOpinion[]
   choice               BeneficiaryChoice?
   execution             Execution?
+  verificationChecks    ClaimVerification[]
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @updatedAt
 }
 
 model Evidence {
-  id         String           @id @default(cuid())
-  claimId    String
-  type       EvidenceType
-  storageRef String
-  sha256     String
-  verified   Boolean          @default(false)
-  verifiedAt DateTime?
-  claim      BeneficiaryClaim @relation(fields: [claimId], references: [id])
-  createdAt  DateTime         @default(now())
+  id                String                  @id @default(cuid())
+  claimId           String
+  type              EvidenceType
+  /// Opaque private object key only; never store a public or presigned URL here.
+  storageRef        String                  @unique
+  storageProvider   EvidenceStorageProvider?
+  sha256            String
+  contentType       String?
+  sizeBytes         Int?
+  status            EvidenceStatus           @default(QUARANTINED)
+  scanStatus        EvidenceScanStatus       @default(PENDING)
+  scanCompletedAt   DateTime?
+  scanLeaseId       String?
+  scanLeaseUntil    DateTime?
+  scanAttempts      Int                     @default(0)
+  uploadedByUserId  String?
+  reviewedByUserId  String?
+  reviewedAt        DateTime?
+  reviewCode        String?
+  /// Deprecated compatibility fields. Workflow decisions must use status and scanStatus.
+  verified          Boolean                  @default(false)
+  verifiedAt        DateTime?
+  claim             BeneficiaryClaim         @relation(fields: [claimId], references: [id])
+  uploader          User?                    @relation("EvidenceUploader", fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  reviewer          User?                    @relation("EvidenceReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  scanEvents        EvidenceScanEvent[]
+  createdAt         DateTime                 @default(now())
+  @@index([claimId, status])
+  @@index([status, scanStatus])
+  @@index([status, scanStatus, scanLeaseUntil])
+}
+
+model EvidenceScanEvent {
+  id              String           @id @default(cuid())
+  evidenceId      String
+  providerEventId String           @unique
+  leaseId         String
+  scanner         String
+  result          EvidenceScanStatus
+  sha256          String
+  scannedAt       DateTime
+  receivedAt      DateTime         @default(now())
+  evidence        Evidence          @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+  @@index([evidenceId, receivedAt])
+}
+
+model ClaimVerification {
+  id                String                  @id @default(cuid())
+  claimId           String
+  type              ClaimVerificationType
+  status            ClaimVerificationStatus @default(NOT_STARTED)
+  reviewCode        String?
+  reviewedByUserId  String?
+  evidenceIds       String[]                @default([])
+  reviewedAt        DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  claim             BeneficiaryClaim        @relation(fields: [claimId], references: [id], onDelete: Restrict)
+  reviewer          User?                   @relation("ClaimVerificationReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  @@unique([claimId, type])
+  @@index([status, type, updatedAt])
 }
 
 model Confirmation {

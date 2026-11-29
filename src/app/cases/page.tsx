@@ -42,7 +42,16 @@ export default async function CasesPage() {
     orderBy: { reportedAt: "desc" },
     include: {
       _count: { select: { claims: true, auditEvents: true } },
-      claims: { select: { _count: { select: { confirmations: true } } } },
+      claims: {
+        select: {
+          status: true,
+          _count: { select: { confirmations: true } },
+          challenges: {
+            where: { status: "OPEN" },
+            select: { id: true },
+          },
+        },
+      },
       designationVersion: { select: { version: true } },
     },
   });
@@ -72,7 +81,7 @@ export default async function CasesPage() {
                 <div className="designation-current-head">
                   <div>
                     <span className="eyebrow">PROCESSO {item.id.slice(0, 8).toUpperCase()}</span>
-                    <h2>{describeStatus(item.status)}</h2>
+                    <h2>{item.claims.some((claim) => claim.status === "SUSPENDED") ? "Contestação recebida — revisão pendente" : describeStatus(item.status)}</h2>
                   </div>
                   <span className="designation-status">{item.status === "CLOSED" ? "Encerrado" : "Em andamento"}</span>
                 </div>
@@ -81,6 +90,8 @@ export default async function CasesPage() {
                   <span>Comunicado em {new Date(item.reportedAt).toLocaleString("pt-BR")}</span>
                   <span>Designação versão {item.designationVersion.version}</span>
                   <span>{item._count.claims} beneficiário(s) no processo</span>
+                  <span>{item.claims.filter((claim) => claim.status === "SUSPENDED").length} reivindicação(ões) suspensa(s)</span>
+                  <span>{item.claims.reduce((total, claim) => total + claim.challenges.length, 0)} contestação(ões) aberta(s)</span>
                   <span>{item._count.auditEvents} evento(s) de auditoria vinculados</span>
                 </div>
               </article>
