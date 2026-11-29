@@ -65,6 +65,11 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ holder }, { status: 201 });
   } catch (error) {
+    console.error("[holder.create] failed", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      errorCode: error instanceof Prisma.PrismaClientKnownRequestError ? error.code : undefined,
+      message: error instanceof Error ? error.message : String(error),
+    });
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return NextResponse.json({ error: "A estrutura já foi criada para esta conta." }, { status: 409 });
     }
