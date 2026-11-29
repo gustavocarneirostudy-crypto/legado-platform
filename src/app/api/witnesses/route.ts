@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAppUser } from "@/lib/auth/require-app-user";
 import { appendAuditEvent } from "@/lib/audit/append-event";
+import { acquireAdvisoryTransactionLock } from "@/lib/db/advisory-lock";
 
 export const runtime = "nodejs";
 
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
 
   try {
     const witness = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${holder.id}))`;
+      await acquireAdvisoryTransactionLock(tx, "holder", holder.id);
 
       const existing = await tx.trustedWitness.findUnique({
         where: { holderId_email: { holderId: holder.id, email } },

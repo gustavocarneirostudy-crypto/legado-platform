@@ -52,3 +52,52 @@ export function hashAuditEntry(entry: HashableAuditEntry): AuditEntry {
     hash: createHash("sha256").update(canonical).digest("hex"),
   };
 }
+
+export type StoredAuditEvent = {
+  id: string;
+  actorId: string | null;
+  action: string;
+  createdAt: Date;
+  previousHash: string | null;
+  caseId: string | null;
+  previousState: string | null;
+  newState: string | null;
+  ruleVersion: string | null;
+  payload: unknown;
+  hash: string;
+};
+
+/** Verifica a cadeia completa por ator; eventos sem ator nunca são considerados íntegros. */
+export function verifyAuditChain(events: readonly StoredAuditEvent[]): boolean {
+  const ordered = [...events].sort((left, right) =>
+    (left.actorId ?? "").localeCompare(right.actorId ?? "") ||
+    left.createdAt.getTime() - right.createdAt.getTime() ||
+    left.id.localeCompare(right.id),
+  );
+  const previousByActor = new Map<string, string | null>();
+
+  for (const event of ordered) {
+    if (!event.actorId) return false;
+
+    const previousHash = previousByActor.get(event.actorId) ?? null;
+    if (event.previousHash !== previousHash) return false;
+
+    const expected = hashAuditEntry({
+      id: event.id,
+      actor: event.actorId,
+      action: event.action,
+      occurredAt: event.createdAt.toISOString(),
+      previousHash: event.previousHash,
+      caseId: event.caseId,
+      previousState: event.previousState,
+      newState: event.newState,
+      ruleVersion: event.ruleVersion,
+      payload: event.payload,
+    });
+    if (expected.hash !== event.hash) return false;
+
+    previousByActor.set(event.actorId, event.hash);
+  }
+
+  return true;
+}

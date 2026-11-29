@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { hashAuditEntry } from "@/lib/domain/audit";
+import { acquireAdvisoryTransactionLock } from "@/lib/db/advisory-lock";
 
 type AppendAuditEventInput = {
   actorId: string;
@@ -16,9 +17,8 @@ export async function appendAuditEvent(
   tx: Prisma.TransactionClient,
   input: AppendAuditEventInput,
 ) {
-  // Serialize writes from the same actor so two concurrent requests cannot fork the hash chain.
-  // Keep the void-returning lock inside a subquery so Prisma only deserializes an integer.
-  await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext(${input.actorId}))) AS advisory_lock`;
+  // Serialize writes from the same actor so concurrent requests cannot fork the hash chain.
+  await acquireAdvisoryTransactionLock(tx, "actor", input.actorId);
 
   const previous = await tx.auditEvent.findFirst({
     where: { actorId: input.actorId },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashAuditEntry } from "@/lib/domain/audit";
+import { hashAuditEntry, verifyAuditChain } from "@/lib/domain/audit";
 
 const base = {
   id: "evt-1",
@@ -32,5 +32,53 @@ describe("hashAuditEntry", () => {
   it("serializa objetos JSON sem depender da ordem das chaves", () => {
     expect(hashAuditEntry({ ...base, payload: { b: 2, a: 1 } }).hash)
       .toBe(hashAuditEntry({ ...base, payload: { a: 1, b: 2 } }).hash);
+  });
+});
+
+describe("verifyAuditChain", () => {
+  const first = hashAuditEntry({
+    ...base,
+    id: "evt-chain-1",
+    actor: "user-chain-1",
+    occurredAt: "2026-11-28T12:00:00.000Z",
+    previousHash: null,
+  });
+  const second = hashAuditEntry({
+    ...base,
+    id: "evt-chain-2",
+    actor: "user-chain-1",
+    occurredAt: "2026-11-28T12:00:01.000Z",
+    previousHash: first.hash,
+  });
+  const stored = [first, second].map((event) => ({
+    id: event.id,
+    actorId: event.actor,
+    action: event.action,
+    createdAt: new Date(event.occurredAt),
+    previousHash: event.previousHash,
+    caseId: event.caseId,
+    previousState: event.previousState,
+    newState: event.newState,
+    ruleVersion: event.ruleVersion,
+    payload: event.payload,
+    hash: event.hash,
+  }));
+
+  it("verifies the full chain even when events arrive out of order", () => {
+    expect(verifyAuditChain([...stored].reverse())).toBe(true);
+  });
+
+  it("rejects a broken previous-hash link", () => {
+    expect(verifyAuditChain([
+      stored[0],
+      { ...stored[1], previousHash: "tampered" },
+    ])).toBe(false);
+  });
+
+  it("fails closed when an event no longer has an attributable actor", () => {
+    expect(verifyAuditChain([
+      { ...stored[0], actorId: null },
+      stored[1],
+    ])).toBe(false);
   });
 });

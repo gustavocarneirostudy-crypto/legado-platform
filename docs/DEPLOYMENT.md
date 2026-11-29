@@ -2,28 +2,31 @@
 
 ## Estado atual
 
-O banco PostgreSQL 17 e o Neon Managed Better Auth estão provisionados. O repositório compila no GitHub Actions. A criação do projeto Vercel ainda depende de permissão válida na equipe Vercel.
+- Projeto Vercel existente: `legado-platform`, na equipe Sistema Nutri (`sistema-nutri1`).
+- Repositório Git conectado: `gustavocarneirostudy-crypto/legado-platform`.
+- Branch principal do repositório: `main`.
+- Banco PostgreSQL 17 e Neon Managed Better Auth provisionados.
+- A integração administrativa Vercel usada nesta sessão não consegue inspecionar este projeto; não interpretar essa limitação como ausência do projeto e não criar um duplicado.
 
 ## Vercel
 
-Crie um projeto chamado legado-platform e conecte o repositório:
+Use o projeto existente `legado-platform`; não crie outro.
 
-- Git: gustavocarneirostudy-crypto/legado-platform
-- Branch de produção: main
+- Git: `gustavocarneirostudy-crypto/legado-platform`
+- Branch de produção: `main`
 - Framework: Next.js
-- Install command: npm install
-- Build command: npm run build
-- Região das funções: gru1 (São Paulo)
+- Install command: `npm install`
+- Build command: `npm run build`
+- Região das funções: `gru1` (São Paulo)
 
 ## Variáveis de ambiente
 
-Configure em Production, Preview e Development:
+Confira em Production, Preview e Development:
 
-- DATABASE_URL: URL pooled do Neon para conexões da aplicação.
-- DIRECT_URL: URL direta do Neon para migrations.
-- NEON_AUTH_BASE_URL: https://ep-autumn-pond-b6a1lbpj.neonauth.c-2.sa-east-1.aws.neon.tech/legado/auth
-- NEON_AUTH_COOKIE_SECRET: segredo aleatório com pelo menos 32 caracteres.
-- NEXT_PUBLIC_APP_NAME: LEGADO
+- `DATABASE_URL`: URL pooled do Neon para conexões da aplicação.
+- `DIRECT_URL`: URL direta do Neon para migrations.
+- `NEON_AUTH_BASE_URL`: URL do Neon Managed Better Auth.
+- `NEON_AUTH_COOKIE_SECRET`: segredo aleatório com pelo menos 32 caracteres.
 
 Gere o segredo localmente com:
 
@@ -31,30 +34,35 @@ Gere o segredo localmente com:
 openssl rand -base64 32
 ~~~
 
-Nunca coloque DATABASE_URL, DIRECT_URL ou NEON_AUTH_COOKIE_SECRET no Git.
+Nunca coloque `DATABASE_URL`, `DIRECT_URL` ou `NEON_AUTH_COOKIE_SECRET` no Git. Não compartilhe os valores das variáveis em capturas de tela.
 
 ## Neon
 
-- Projeto: legado-platform
-- Região: AWS São Paulo (sa-east-1)
+- Projeto: `legado-platform`
+- Região: AWS São Paulo (`sa-east-1`)
 - PostgreSQL: 17
-- Banco: legado
-- Branch principal: main
-- Use a URL pooled em DATABASE_URL e a URL direta em DIRECT_URL.
+- Banco: `legado`
+- Branch principal: `main`
+- Use a URL pooled em `DATABASE_URL` e a URL direta em `DIRECT_URL`.
 
-As duas migrations iniciais já foram aplicadas e registradas na tabela _prisma_migrations. As jurisdições fictícias Aurora e Boreal e suas versões de regra já foram semeadas.
+Migrations registradas no banco:
+- `20261128164600_init`
+- `20261128170500_audit_events_for_entities`
+- `20261128213500_beneficiary_account_link`
+
+A migration de vínculo de beneficiário já foi aplicada ao banco e precisa permanecer no histórico versionado. As jurisdições fictícias Aurora e Boreal e suas versões de regra já foram semeadas.
 
 ## Neon Auth
 
 - Login por e-mail e senha habilitado.
 - Verificação por OTP obrigatória.
-- Cadastro habilitado para contas de titulares.
-- Localhost permitido para desenvolvimento.
+- Cadastro habilitado.
+- Domínios de aplicação devem permanecer na lista de trusted origins.
 
-Antes de produção:
+Antes de qualquer uso com dados reais:
 1. Configure um provedor SMTP próprio.
-2. Adicione o domínio final aos trusted origins do Neon Auth.
-3. Gere um novo segredo de cookie para o ambiente de produção.
+2. Confirme os domínios de produção nos trusted origins do Neon Auth.
+3. Gere e configure um segredo de cookie forte em cada ambiente.
 4. Teste cadastro, verificação, login, logout e expiração de sessão.
 
 O remetente compartilhado do Neon é adequado para desenvolvimento/testes, não para operação de produção.
@@ -66,8 +74,8 @@ npm run db:migrate:status
 npm run db:seed
 ~~~
 
-Acesse /api/health e confirme que a resposta indica database=connected.
+Acesse `/api/health` e confirme que a resposta indica `database=connected`.
 
-## Bloqueio atual
+## Limitações da validação remota
 
-A integração Vercel conectada não tem permissão para criar projetos e o token disponível no ambiente CLI é inválido. O deploy só poderá ser concluído depois de conceder acesso válido à equipe Vercel ou conectar o projeto manualmente no painel.
+A conexão administrativa disponível nesta sessão não consegue ler o deployment, as variáveis ou os logs do projeto Vercel existente. A verificação de runtime deve ser confirmada no painel Vercel; o CI do GitHub valida código, tipos, testes e build, mas não substitui um teste ponta a ponta no deployment.

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAppUser } from "@/lib/auth/require-app-user";
-import { hashAuditEntry } from "@/lib/domain/audit";
+import { verifyAuditChain } from "@/lib/domain/audit";
 
 export const runtime = "nodejs";
 
@@ -37,36 +37,7 @@ export async function GET() {
       })
     : [];
 
-  const previousByActor = new Map<string, string | null>();
-  let integrity = true;
-  for (const event of chainEvents) {
-    if (!event.actorId) {
-      integrity = false;
-      break;
-    }
-    const previousHash = previousByActor.get(event.actorId) ?? null;
-    if (event.previousHash !== previousHash) {
-      integrity = false;
-      break;
-    }
-    const expected = hashAuditEntry({
-      id: event.id,
-      actor: event.actorId,
-      action: event.action,
-      occurredAt: event.createdAt.toISOString(),
-      previousHash: event.previousHash,
-      caseId: event.caseId,
-      previousState: event.previousState,
-      newState: event.newState,
-      ruleVersion: event.ruleVersion,
-      payload: event.payload,
-    });
-    if (expected.hash !== event.hash) {
-      integrity = false;
-      break;
-    }
-    previousByActor.set(event.actorId, event.hash);
-  }
+  const integrity = events.every((event) => event.actorId !== null) && verifyAuditChain(chainEvents);
 
   return NextResponse.json({
     integrity: integrity ? "valid" : "invalid",

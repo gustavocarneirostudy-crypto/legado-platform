@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
-import { hashAuditEntry } from "@/lib/domain/audit";
+import { verifyAuditChain } from "@/lib/domain/audit";
 
 export const dynamic = "force-dynamic";
 
@@ -39,37 +39,7 @@ export default async function AuditPage() {
       })
     : [];
 
-  const previousByActor = new Map<string, string | null>();
-  let integrityValid = true;
-
-  for (const event of chainEvents) {
-    if (!event.actorId) {
-      integrityValid = false;
-      break;
-    }
-    const previousHash = previousByActor.get(event.actorId) ?? null;
-    if (event.previousHash !== previousHash) {
-      integrityValid = false;
-      break;
-    }
-    const expected = hashAuditEntry({
-      id: event.id,
-      actor: event.actorId,
-      action: event.action,
-      occurredAt: event.createdAt.toISOString(),
-      previousHash: event.previousHash,
-      caseId: event.caseId,
-      previousState: event.previousState,
-      newState: event.newState,
-      ruleVersion: event.ruleVersion,
-      payload: event.payload,
-    });
-    if (expected.hash !== event.hash) {
-      integrityValid = false;
-      break;
-    }
-    previousByActor.set(event.actorId, event.hash);
-  }
+  const integrityValid = relatedEvents.every((event) => event.actorId !== null) && verifyAuditChain(chainEvents);
 
   return (
     <main className="auth-shell">

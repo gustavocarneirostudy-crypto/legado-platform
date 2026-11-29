@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { readBeneficiarySnapshot } from "@/lib/domain/beneficiary-identity";
 import { jurisdictionRulesSchema } from "@/lib/domain/rule-schema";
 import { signOutAction } from "./auth/actions";
+import { resolveInitialWorkspacePath } from "@/lib/auth/landing-route";
 
 export const dynamic = "force-dynamic";
 
@@ -17,24 +18,28 @@ export default async function HomePage() {
   const holder = await prisma.holder.findUnique({ where: { userId: user.id } });
 
   if (!holder) {
-    const witnessAssignment = await prisma.trustedWitness.findFirst({
-      where: { email: user.email, active: true },
-      select: { id: true },
-    });
-    if (witnessAssignment) redirect("/witness");
-    const beneficiaryClaim = await prisma.$queryRaw<Array<{ id: string }>>`SELECT bc.id
-      FROM "BeneficiaryClaim" bc
-      INNER JOIN "SuccessionCase" sc ON sc.id = bc."caseId"
-      INNER JOIN "Beneficiary" b ON b.id = bc."beneficiaryId"
-      INNER JOIN "BeneficiaryAllocation" ba
-        ON ba."beneficiaryId" = b.id
-        AND ba."designationVersionId" = sc."designationVersionId"
-      WHERE LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = ${user.email}
-        AND bc.status::text <> 'CLOSED'
-        AND sc.status <> 'CLOSED'
-      LIMIT 1`;
-    if (beneficiaryClaim) redirect("/beneficiary");
-    redirect("/setup");
+    const [witnessAssignment, beneficiaryClaims] = await Promise.all([
+      prisma.trustedWitness.findFirst({
+        where: { email: user.email, active: true },
+        select: { id: true },
+      }),
+      prisma.$queryRaw<Array<{ id: string }>>`SELECT bc.id
+        FROM "BeneficiaryClaim" bc
+        INNER JOIN "SuccessionCase" sc ON sc.id = bc."caseId"
+        INNER JOIN "Beneficiary" b ON b.id = bc."beneficiaryId"
+        INNER JOIN "BeneficiaryAllocation" ba
+          ON ba."beneficiaryId" = b.id
+          AND ba."designationVersionId" = sc."designationVersionId"
+        WHERE LOWER(COALESCE(NULLIF(ba.instructions #>> '{identitySnapshot,email}', ''), b.email)) = ${user.email}
+          AND bc.status::text <> 'CLOSED'
+          AND sc.status <> 'CLOSED'
+        LIMIT 1`,
+    ]);
+
+    redirect(resolveInitialWorkspacePath({
+      hasActiveWitnessAssignment: Boolean(witnessAssignment),
+      hasBeneficiaryClaim: beneficiaryClaims.length > 0,
+    }));
   }
 
   const now = new Date();

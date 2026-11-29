@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { appendAuditEvent } from "@/lib/audit/append-event";
 
 describe("appendAuditEvent advisory lock", () => {
-  it("returns a Prisma-readable value while acquiring the transaction lock first", async () => {
+  it("acquires a Prisma-readable transaction lock before reading the previous hash", async () => {
     const queryRaw = vi.fn().mockResolvedValue([{ locked: 1 }]);
     const findFirst = vi.fn().mockResolvedValue(null);
     const create = vi.fn().mockImplementation(({ data }) => Promise.resolve(data));
@@ -21,8 +21,9 @@ describe("appendAuditEvent advisory lock", () => {
 
     const template = queryRaw.mock.calls[0][0] as TemplateStringsArray;
     expect(template.join("")).toContain(
-      "SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext(",
+      "SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(",
     );
+    expect(queryRaw.mock.calls[0][1]).toBe("legado:actor:user-test-1");
     expect(queryRaw).toHaveBeenCalledTimes(1);
     expect(queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
       findFirst.mock.invocationCallOrder[0],

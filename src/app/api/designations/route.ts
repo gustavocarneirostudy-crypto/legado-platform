@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAppUser } from "@/lib/auth/require-app-user";
 import { appendAuditEvent } from "@/lib/audit/append-event";
+import { acquireAdvisoryTransactionLock } from "@/lib/db/advisory-lock";
 import { validateDesignationAllocations } from "@/lib/domain/designations";
 import {
   createBeneficiaryInstructions,
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
 
   try {
     const designation = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${holder.id}))`;
+      await acquireAdvisoryTransactionLock(tx, "holder", holder.id);
 
       const latest = await tx.designationVersion.findFirst({
         where: { holderId: holder.id },
