@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAppUser } from "@/lib/auth/require-app-user";
-import { calculateRescue, getPenaltyRateFromSchedule } from "@/lib/domain/money";
+import { calculateRescue, getPenaltyRateFromSchedule, isCurrencyAmount } from "@/lib/domain/money";
 import { jurisdictionRulesSchema } from "@/lib/domain/rule-schema";
 
 export const runtime = "nodejs";
 
 const schema = z.object({
   jurisdiction: z.enum(["AURORA", "BOREAL"]),
-  grossAmount: z.number().finite().nonnegative().max(1_000_000_000_000),
+  grossAmount: z.number().finite().nonnegative().max(1_000_000_000_000).refine(isCurrencyAmount, "Informe o valor bruto com no máximo duas casas decimais."),
   monthsHeld: z.number().int().nonnegative().max(1200),
   matured: z.boolean().optional().default(false),
 });

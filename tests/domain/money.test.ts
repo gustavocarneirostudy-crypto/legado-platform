@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateRescue, getPenaltyRate, getPenaltyRateFromSchedule } from "@/lib/domain/money";
+import { calculateRescue, getPenaltyRate, getPenaltyRateFromSchedule, isCurrencyAmount } from "@/lib/domain/money";
 
 describe("calculateRescue", () => {
   it("calcula resgate com penalidade de 5%", () => {
@@ -57,5 +57,17 @@ describe("getPenaltyRateFromSchedule", () => {
 
   it("rejects periods outside the configured schedule", () => {
     expect(() => getPenaltyRateFromSchedule({ maturedRate: 0, tiers: [] }, 1)).toThrow();
+  });
+});
+
+describe("isCurrencyAmount", () => {
+  it("accepts amounts with at most two decimal places", () => {
+    expect(isCurrencyAmount(0)).toBe(true);
+    expect(isCurrencyAmount(123.45)).toBe(true);
+  });
+
+  it("rejects amounts with more than two decimal places", () => {
+    expect(isCurrencyAmount(123.456)).toBe(false);
+    expect(isCurrencyAmount(Number.NaN)).toBe(false);
   });
 });

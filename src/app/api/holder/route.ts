@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAppUser } from "@/lib/auth/require-app-user";
 import { appendAuditEvent } from "@/lib/audit/append-event";
+import { isCurrencyAmount } from "@/lib/domain/money";
 
 export const runtime = "nodejs";
 
@@ -11,7 +12,7 @@ const schema = z.object({
   fullName: z.string().trim().min(2).max(120),
   structureName: z.string().trim().min(2).max(120),
   jurisdiction: z.nativeEnum(JurisdictionCode),
-  positionValue: z.number().finite().nonnegative().max(1_000_000_000_000).default(0),
+  positionValue: z.number().finite().nonnegative().max(1_000_000_000_000).refine(isCurrencyAmount, "Informe o valor com no máximo duas casas decimais.").default(0),
 });
 
 export async function GET() {

@@ -64,9 +64,13 @@ export function getPenaltyRate(
   return getPenaltyRateFromSchedule(DEFAULT_RESCUE_SCHEDULES[jurisdiction], monthsHeld, matured);
 }
 
+export function isCurrencyAmount(value: number): boolean {
+  return Number.isFinite(value) && value >= 0 && Math.abs(value * 100 - Math.round(value * 100)) <= 1e-6;
+}
+
 export function calculateRescue(grossAmount: number, penaltyRate: number): RescueCalculation {
-  if (!Number.isFinite(grossAmount) || grossAmount < 0) {
-    throw new Error("O valor bruto deve ser um número não negativo.");
+  if (!isCurrencyAmount(grossAmount)) {
+    throw new Error("O valor bruto deve ser não negativo e ter no máximo duas casas decimais.");
   }
   if (!Number.isFinite(penaltyRate) || penaltyRate < 0 || penaltyRate > 1) {
     throw new Error("A taxa de penalidade deve estar entre 0 e 1.");
