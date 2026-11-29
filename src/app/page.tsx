@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/prisma";
+import { resolveInitialWorkspacePath } from "@/lib/auth/landing-route";
 import { readBeneficiarySnapshot } from "@/lib/domain/beneficiary-identity";
 import { jurisdictionRulesSchema } from "@/lib/domain/rule-schema";
 import { signOutAction } from "./auth/actions";
@@ -16,7 +17,8 @@ export default async function HomePage() {
   const user = await ensureAppUser(session.user);
   const holder = await prisma.holder.findUnique({ where: { userId: user.id } });
 
-  if (!holder) redirect("/access");
+  const initialPath = resolveInitialWorkspacePath({ hasHolder: Boolean(holder) });
+  if (initialPath !== "/") redirect(initialPath);
 
   const now = new Date();
   const [activeDesignation, designationVersions, activeWitnesses, activeCases, recentCases, auditCount, structureRule] =

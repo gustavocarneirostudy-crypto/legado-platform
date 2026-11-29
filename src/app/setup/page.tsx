@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { ensureAppUser } from "@/lib/auth/current-user";
@@ -27,6 +28,8 @@ export default async function SetupPage() {
           <p>Cadastre os dados básicos do titular para iniciar uma designação sucessória demonstrativa.</p>
         </div>
         <SetupForm />
+        <p className="auth-footer">Já recebeu uma comunicação? <Link href="/beneficiary">Portal do beneficiário</Link></p>
+        <p className="auth-footer">Foi cadastrado como testemunha? <Link href="/witness">Portal da testemunha</Link></p>
       </section>
     </main>
   );
