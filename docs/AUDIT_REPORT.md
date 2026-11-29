@@ -14,10 +14,10 @@ A branch principal foi corrigida e validada em CI. O primeiro acesso de uma cont
 2. **Locks Prisma/PostgreSQL:** cinco rotas usavam diretamente uma função PostgreSQL que retorna `void`. Os locks foram centralizados em uma função namespaced de 64 bits, com retorno SQL legível pelo Prisma.
 3. **Percentuais:** a soma aceitava tolerância de 0,01 apesar de o banco guardar duas casas decimais. A validação agora trabalha em centésimos e exige exatamente 100,00%.
 4. **Auditoria:** a verificação da cadeia SHA-256 foi centralizada entre a página e a API. Eventos sem ator identificável agora invalidam a cadeia.
-5. **Schema/migrations:** a migration `20261128213500_beneficiary_account_link`, já aplicada no Neon, foi incorporada ao histórico da branch principal. O checksum do arquivo versionado corresponde ao checksum registrado no banco.
-6. **Limpeza:** removidas as APIs redundantes e sem consumidores `/api/demo/scenarios` e `/api/designations/validate`; removido o matcher antigo de `/api/cases`; corrigida a documentação duplicada.
-7. **Segurança operacional:** arquivos `.env.*` e `.vercel` passaram a ser ignorados pelo Git; o seed de jurisdições fictícias é bloqueado por padrão em produção.
-8. **Ambiente de build:** Node 22 e npm 10.8.2 foram alinhados ao projeto; a configuração TypeScript foi sincronizada com as mudanças exigidas pelo Next.js 16.
+5. **Valores monetários:** titular e simulação de resgate agora rejeitam mais de duas casas decimais, alinhando entradas com o armazenamento em centavos.\n6. **Schema/migrations:** a migration `20261128213500_beneficiary_account_link`, já aplicada no Neon, foi incorporada ao histórico da branch principal. O checksum do arquivo versionado corresponde ao checksum registrado no banco.
+7. **Limpeza:** removidas as APIs redundantes e sem consumidores `/api/demo/scenarios` e `/api/designations/validate`; removido o matcher antigo de `/api/cases`; corrigida a documentação duplicada.
+8. **Segurança operacional:** arquivos `.env.*` e `.vercel` passaram a ser ignorados pelo Git; o seed de jurisdições fictícias é bloqueado por padrão em produção.
+9. **Ambiente de build:** Node 22 e npm 10.8.2 foram alinhados ao projeto; a configuração TypeScript foi sincronizada com as mudanças exigidas pelo Next.js 16.
 
 ## Dados verificados no Neon
 
@@ -38,18 +38,18 @@ Migrations registradas no banco:
 
 ## Validação automatizada
 
-Última execução integral aprovada antes desta atualização de configuração: GitHub Actions run `46211090729`.
+Última execução integral aprovada: GitHub Actions run `46211552734`.
 
 - Instalação de dependências: aprovada
 - Geração do Prisma Client: aprovada
 - Validação do schema Prisma: aprovada
 - `npm audit --audit-level=moderate`: zero vulnerabilidades
 - TypeScript: aprovado
-- Vitest: 58 testes em 11 arquivos aprovados
+- Vitest: 60 testes em 11 arquivos aprovados
 - Build de produção Next.js 16.4.6: aprovado
 - Check Vercel do commit auditado: sucesso
 
-A atualização do `tsconfig.json` deste relatório exige uma nova execução de CI, que deve ser acompanhada antes de encerrar a auditoria.
+O build do Next.js 16 concluiu sem alterações pendentes no `tsconfig.json` versionado.
 
 ## Limpeza: o que foi mantido deliberadamente
 

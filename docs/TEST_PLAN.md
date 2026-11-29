@@ -38,6 +38,10 @@
 - Escritas concorrentes do mesmo ator não bifurcam a cadeia SHA-256.
 - Eventos sem ator, hashes alterados ou links anteriores quebrados invalidam a cadeia.
 
+## Valores monetários
+- Valor de referência do titular rejeita mais de duas casas decimais.
+- Valor bruto de simulação de resgate rejeita mais de duas casas decimais.
+
 ## Seed e dados demonstrativos
 - O seed de Aurora/Boreal é permitido em desenvolvimento.
 - O seed é bloqueado em produção, salvo autorização explícita via `ALLOW_DEMO_SEED=true`.

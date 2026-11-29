@@ -11,7 +11,7 @@
 - A abertura de processo exige que o número de testemunhas ativas alcance o mínimo definido pela versão vigente da jurisdição da estrutura.
 - Alterações no grupo de testemunhas e abertura do processo usam o mesmo bloqueio transacional para evitar corrida na contagem.
 - A pessoa que abriu o processo não pode confirmar a própria comunicação; confirmações são únicas por testemunha e reivindicação.
-- Validação de entrada com Zod e validação de percentuais em centésimos no servidor, alinhada ao DECIMAL(5,2).
+- Validação de entrada com Zod e validação de percentuais em centésimos no servidor, alinhada ao DECIMAL(5,2); valores monetários também são limitados a duas casas decimais.
 - APIs de avaliação de conformidade e cálculo de resgate exigem sessão e leem a versão vigente das regras no PostgreSQL.
 - As regras são fictícias e a vigência é selecionada por data efetiva e expiração; não há interpretação de legislação real.
 - Identidade de beneficiários reaproveitada apenas quando a correspondência é suficientemente inequívoca; os dados de cada versão são preservados em snapshots.
