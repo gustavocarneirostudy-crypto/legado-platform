@@ -17,8 +17,7 @@ export default async function HomePage() {
   const user = await ensureAppUser(session.user);
   const holder = await prisma.holder.findUnique({ where: { userId: user.id } });
 
-  const initialPath = resolveInitialWorkspacePath({ hasHolder: Boolean(holder) });
-  if (initialPath !== "/") redirect(initialPath);
+  if (!holder) redirect(resolveInitialWorkspacePath({ hasHolder: false }));
 
   const now = new Date();
   const [activeDesignation, designationVersions, activeWitnesses, activeCases, recentCases, auditCount, structureRule] =
