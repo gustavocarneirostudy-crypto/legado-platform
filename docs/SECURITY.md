@@ -132,3 +132,10 @@ O protótipo não substitui cartórios, advogados, tribunais, instituições fin
 - A detecção de configuração privada reconhece OIDC no runtime Vercel (store conectado por `BLOB_STORE_ID` e contexto OIDC da plataforma) e token estático apenas para desenvolvimento local. Não exige que `VERCEL_OIDC_TOKEN` exista como variável de ambiente em runtime, pois as Functions recebem o token OIDC no cabeçalho de contexto da requisição.
 
 - Uma categoria não pode ser marcada pronta enquanto houver outro arquivo dessa mesma categoria em quarentena ou revisão documental pendente, mesmo que exista um documento anterior aceito. O envio de um novo arquivo invalida a pré-análise anterior dessa categoria.
+
+
+## Estado de hospedagem verificado no painel
+- O projeto Vercel `legado-platform` está na equipe Sistema Nutri e mostra o repositório GitHub `gustavocarneirostudy-crypto/legado-platform` como conectado.
+- O check Vercel do commit `6518ad88374623481933c9d0fd2f46458cb9df38` está em sucesso.
+- A integração administrativa disponível para esta sessão não lista nem inspeciona esse projeto; portanto não se deve concluir que o projeto inexiste nem criar um duplicado.
+- O estado do Blob privado e das variáveis deve ser verificado diretamente no projeto existente antes de habilitar uploads.

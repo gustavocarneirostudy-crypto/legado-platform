@@ -52,7 +52,7 @@
 - Idempotência, reconciliação e comprovante da transferência.
 
 ## Bloqueios de produção
-- Vercel: a conta conectada não tem permissão para criar o projeto; publicação pendente.
+- Vercel: o projeto existente `legado-platform` está vinculado ao repositório `gustavocarneirostudy-crypto/legado-platform` na equipe Sistema Nutri. O check Vercel do commit `6518ad88374623481933c9d0fd2f46458cb9df38` retornou sucesso. A integração administrativa usada nesta sessão não consegue listar/inspecionar o projeto, portanto a conferência de variáveis e do Blob deve ser feita no painel correto.
 - SMTP e domínio de autenticação próprios.
 - Fornecedor KYC/IDV e armazenamento documental privado.
 - Parecer jurídico para cada jurisdição real.
@@ -65,7 +65,7 @@ A associação implementada nesta versão depende de sessão autenticada, e-mail
 
 
 ### Infraestrutura documental — integração de código preparada
-O Object Storage do projeto Neon não está disponível na região atual `aws-sa-east-1`. O código agora usa Vercel Private Blob com upload presigned, validação de origem, autorização do vínculo ativo, limite de 10 MB, conferência de assinatura MIME e hash SHA-256 no servidor. O armazenamento continua bloqueado até criar/conectar um Blob privado ao projeto LEGADO correto e disponibilizar conexão do store privado (BLOB_STORE_ID/OIDC), chave pública de webhook e a variável explícita `EVIDENCE_BLOB_ACCESS_MODE=private`. Nenhum store foi criado porque a conexão Vercel disponível não lista o projeto LEGADO.
+O Object Storage do projeto Neon não está disponível na região atual `aws-sa-east-1`. O código agora usa Vercel Private Blob com upload presigned, validação de origem, autorização do vínculo ativo, limite de 10 MB, conferência de assinatura MIME e hash SHA-256 no servidor. O armazenamento continua bloqueado até criar/conectar um Blob privado ao projeto LEGADO correto e disponibilizar conexão do store privado (BLOB_STORE_ID/OIDC), chave pública de webhook e a variável explícita `EVIDENCE_BLOB_ACCESS_MODE=private`. O projeto Vercel `legado-platform` existe e está conectado ao repositório GitHub, conforme confirmado no painel. Nenhum Blob privado foi criado/conectado ainda; a integração administrativa desta sessão não expõe esse projeto para configuração automática.
 
 
 ### Ciclo de evidências — base de dados e regras preparado
